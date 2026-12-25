@@ -1004,6 +1004,17 @@
             <p id="staffPasswordSetupStatus" role="status" aria-live="polite"></p>
           </div>
         </form>
+        <form class="staff-password-setup" id="staffEmailChangeForm">
+          <h3>Cambiar correo de acceso</h3>
+          <p>Supabase enviará la verificación al nuevo correo. El perfil se actualizará cuando confirmes el cambio.</p>
+          <div class="admin-form-grid">
+            <label><span>Nuevo correo electrónico</span><input id="staffNewEmail" type="email" autocomplete="email" required /></label>
+          </div>
+          <div class="admin-actions">
+            <button class="button button-secondary" type="submit">Enviar verificación</button>
+            <p id="staffEmailChangeStatus" role="status" aria-live="polite"></p>
+          </div>
+        </form>
         <div class="admin-layout" id="propertyAdminArea">
           <form class="admin-form" id="adminForm">
             <label>
