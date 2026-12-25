@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 73989)
-Total output lines: 7181
-
 const STORAGE = {
   properties: "meirahgroup.properties",
   propertyCodeCounter: "meirahgroup.propertyCodeCounter",
@@ -2670,7 +2667,1856 @@ function renderModalPropertySpecs(property) {
 
   if ((Number(property.baths) || 0) > 0) {
     specs.push({
-      value: formatSpecValu…18989 tokens truncated… getBotAnswer(question) {
+      value: formatSpecValue(property.baths),
+      label: text("baths"),
+      icon: "bath",
+    });
+  }
+
+  if (totalArea > 0) {
+    specs.push({
+      value: `${formatSpecValue(totalArea)} m²`,
+      label: text("landArea"),
+      icon: "map",
+    });
+  }
+
+  if (!isTerrain && structureArea > 0) {
+    specs.push({
+      value: `${formatSpecValue(structureArea)} m²`,
+      label: text("constructionArea"),
+      icon: "building-2",
+    });
+  }
+
+  const detailedSpecs = specs.map((spec, index) => {
+    const shouldSpanFull = isTerrain && specs.length === 1;
+    const classes = shouldSpanFull ? " property-spec-full" : "";
+    return `
+      <span class="${classes.trim()}">
+        <strong>${escapeHtml(spec.value)}</strong>
+        <small class="property-spec-icon" title="${escapeHtml(spec.label)}" aria-label="${escapeHtml(spec.label)}">
+          <i data-lucide="${escapeHtml(spec.icon || "dot")}"></i>
+        </small>
+      </span>
+    `;
+  });
+
+  return detailedSpecs
+    .map(
+      (markup) => markup
+    )
+    .join("");
+}
+
+function toUsd(value) {
+  const currency = CURRENCIES.includes(state.currency) ? state.currency : "USD";
+  const normalized = typeof value === "string" ? value.replace(/[^0-9.-]/g, "") : value;
+  return (Number(normalized) || 0) / CURRENCY_RATES[currency];
+}
+
+function formatDate(date) {
+  const locales = {
+    es: "es-DO",
+    en: "en-US",
+    pt: "pt-BR",
+  };
+  return new Intl.DateTimeFormat(locales[state.lang] || "es-DO", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+}
+
+function formatDateInput(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function setBookingDateConstraints(form) {
+  if (!form) return;
+  const checkInInput = $("input[name='checkIn']", form);
+  const checkOutInput = $("input[name='checkOut']", form);
+  if (!checkInInput || !checkOutInput) return;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayIso = formatDateInput(today);
+  checkInInput.min = todayIso;
+  if (!checkInInput.value || checkInInput.value < todayIso) {
+    checkInInput.value = todayIso;
+  }
+
+  const checkInDate = parseDateOnly(checkInInput.value) || today;
+  const nextDay = new Date(checkInDate);
+  nextDay.setDate(nextDay.getDate() + 1);
+  const minCheckOut = formatDateInput(nextDay);
+  checkOutInput.min = minCheckOut;
+  if (!checkOutInput.value || checkOutInput.value <= checkInInput.value) {
+    checkOutInput.value = minCheckOut;
+  }
+}
+
+function getTitle(property) {
+  return state.lang === "en" ? property.titleEn || property.title : property.title;
+}
+
+function getDescription(property) {
+  return state.lang === "en" ? property.descriptionEn || property.description : property.description;
+}
+
+function statusLabel(status) {
+  const labels = {
+    sale: text("saleStatus"),
+    rent: text("rentStatus"),
+    reserved: text("reservedStatus"),
+    sold: text("soldStatus"),
+  };
+  return labels[status] || status;
+}
+
+function typeLabel(type) {
+  const normalizedType = normalizePropertyType(type);
+  if (state.lang === "en") {
+    return {
+      Casa: "House",
+      Apartamento: "Apartment",
+      Terreno: "Land",
+      Finca: "Farm",
+      Villa: "Villa",
+    }[normalizedType] || normalizedType;
+  }
+  if (state.lang === "pt") {
+    return {
+      Casa: "Casa",
+      Apartamento: "Apartamento",
+      Terreno: "Terreno",
+      Finca: "Fazenda",
+      Villa: "Villa",
+    }[normalizedType] || normalizedType;
+  }
+  return normalizedType;
+}
+
+function shouldShowReservation(property) {
+  return property.operations.includes("rent") && property.rentNight > 0 && !["reserved", "sold"].includes(property.status);
+}
+
+function primaryPrice(property, operation = $("#filterOperation")?.value || "all") {
+  if (operation === "night") return property.rentNight || 0;
+  if (operation === "rent") return property.rentMonth || 0;
+  if (property.operations.includes("sale") && property.price) return property.price;
+  return property.rentNight || property.rentMonth || 0;
+}
+
+function propertyPriceLabel(property) {
+  const operation = $("#filterOperation")?.value || "all";
+  const period = operation === "rent" || (operation !== "night" && !property.price && !property.rentNight) ? localized({es:" / mes",en:" / month",pt:" / mês"}) : operation === "night" || !property.price ? localized({es:" / noche",en:" / night",pt:" / noite"}) : "";
+  return formatCurrency(primaryPrice(property)) + period;
+}
+
+function propertySortArea(property) {
+  return getPropertyTotalArea(property);
+}
+
+function propertyRecentValue(property) {
+  const codeValue = Number.parseInt(String(property?.code || "").replace(/\D/g, ""), 10);
+  if (Number.isFinite(codeValue) && codeValue > 0) return codeValue;
+  const createdAtValue = Date.parse(property?.createdAt || "");
+  if (Number.isFinite(createdAtValue)) return createdAtValue;
+  return 0;
+}
+
+function applyTranslations() {
+  document.documentElement.lang = state.lang;
+  $$("[data-i18n]").forEach((node) => {
+    const key = node.dataset.i18n;
+    if (I18N[state.lang]?.[key] || I18N.es[key]) node.textContent = text(key);
+  });
+  $$("[data-i18n-placeholder]").forEach((node) => {
+    const key = node.dataset.i18nPlaceholder;
+    if (I18N[state.lang]?.[key] || I18N.es[key]) node.placeholder = text(key);
+  });
+  $("#languageToggleValue").textContent = state.lang.toUpperCase();
+  $("#languageToggle").setAttribute("aria-label", `${text("brandTag")} - ES, EN, PT`);
+  $("#chatInput").placeholder = text("chatPlaceholder");
+  applyDocumentLanguageMetadata();
+  applyAccessibilityTranslations();
+  syncHeaderSelectStates();
+  applyCurrencyLabels();
+  setupSurfaceSelects();
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function applyDocumentLanguageMetadata() {
+  const pageMode = document.body.dataset.pageMode || "home";
+  const metadata = localized({
+    es: {
+      home: ["Meirah Group | Bienes Raíces en República Dominicana", "Meirah Group: propiedades, asesoría inmobiliaria y oportunidades de inversión en República Dominicana."],
+      properties: ["Propiedades | Meirah Group", "Explora propiedades seleccionadas por Meirah Group para comprar, vender o alquilar."],
+      calculators: ["Calculadoras financieras | Meirah Group", "Calculadoras de hipoteca, refinanciación, asequibilidad y alquiler versus compra."],
+      contact: ["Contacto | Meirah Group", "Contacta a Meirah Group o agenda una cita con uno de nuestros agentes."],
+    },
+    en: {
+      home: ["Meirah Group | Real Estate in the Dominican Republic", "Meirah Group: properties, real estate guidance, and investment opportunities in the Dominican Republic."],
+      properties: ["Properties | Meirah Group", "Explore Meirah Group's curated properties to buy, sell, or rent."],
+      calculators: ["Financial Calculators | Meirah Group", "Mortgage, refinance, affordability, and rent versus buy calculators."],
+      contact: ["Contact | Meirah Group", "Contact Meirah Group or schedule a meeting with one of our agents."],
+    },
+    pt: {
+      home: ["Meirah Group | Imóveis na República Dominicana", "Meirah Group: imóveis, assessoria imobiliária e oportunidades de investimento na República Dominicana."],
+      properties: ["Imóveis | Meirah Group", "Explore imóveis selecionados pela Meirah Group para comprar, vender ou alugar."],
+      calculators: ["Calculadoras financeiras | Meirah Group", "Calculadoras de hipoteca, refinanciamento, acessibilidade e alugar versus comprar."],
+      contact: ["Contato | Meirah Group", "Entre em contato com a Meirah Group ou agende uma reunião com um de nossos agentes."],
+    },
+  });
+  const [title, description] = metadata[pageMode] || metadata.home;
+  document.title = title;
+  let descriptionMeta = document.querySelector('meta[name="description"]');
+  if (!descriptionMeta) {
+    descriptionMeta = document.createElement("meta");
+    descriptionMeta.name = "description";
+    document.head.appendChild(descriptionMeta);
+  }
+  descriptionMeta.content = description;
+}
+
+function applyAccessibilityTranslations() {
+  const labels = localized({
+    es: {
+      home: "Inicio de Meirah Group", navigation: "Navegación principal", aboutMenu: "Opciones de nosotros",
+      calculatorMenu: "Opciones de calculadoras", contactMenu: "Opciones de contacto", language: "Cambiar idioma",
+      currency: "Cambiar moneda", admin: "Modo interno", indicators: "Indicadores", calculators: "Calculadoras",
+      privacy: "Información de privacidad", previousMonth: "Mes anterior", nextMonth: "Mes siguiente",
+      preferences: "Preferencias de notificación", removeAvatar: "Quitar avatar", openChat: "Abrir chatbot",
+      chatbot: "Chatbot Meirah Group", closeChat: "Cerrar chat", send: "Enviar", close: "Cerrar",
+      purpose: "Misión, visión y valores", values: "Valores de Meirah Group",
+    },
+    en: {
+      home: "Meirah Group home", navigation: "Main navigation", aboutMenu: "About options",
+      calculatorMenu: "Calculator options", contactMenu: "Contact options", language: "Change language",
+      currency: "Change currency", admin: "Internal mode", indicators: "Key indicators", calculators: "Calculators",
+      privacy: "Privacy information", previousMonth: "Previous month", nextMonth: "Next month",
+      preferences: "Notification preferences", removeAvatar: "Remove avatar", openChat: "Open chatbot",
+      chatbot: "Meirah Group chatbot", closeChat: "Close chat", send: "Send", close: "Close",
+      purpose: "Mission, vision, and values", values: "Meirah Group values",
+    },
+    pt: {
+      home: "Início da Meirah Group", navigation: "Navegação principal", aboutMenu: "Opções sobre nós",
+      calculatorMenu: "Opções de calculadoras", contactMenu: "Opções de contato", language: "Alterar idioma",
+      currency: "Alterar moeda", admin: "Modo interno", indicators: "Indicadores", calculators: "Calculadoras",
+      privacy: "Informações de privacidade", previousMonth: "Mês anterior", nextMonth: "Próximo mês",
+      preferences: "Preferências de notificação", removeAvatar: "Remover avatar", openChat: "Abrir chatbot",
+      chatbot: "Chatbot da Meirah Group", closeChat: "Fechar chat", send: "Enviar", close: "Fechar",
+      purpose: "Missão, visão e valores", values: "Valores da Meirah Group",
+    },
+  });
+  const assignments = [
+    [".brand", labels.home], [".main-nav", labels.navigation], [".nav-dropdown-menu[data-nav-dropdown='about']", labels.aboutMenu],
+    [".nav-dropdown-menu[data-nav-dropdown='financing']", labels.calculatorMenu], [".nav-dropdown-menu[data-nav-dropdown='contact']", labels.contactMenu],
+    ["#languageToggle", labels.language], ["#currencyToggle", labels.currency], ["#adminToggle", labels.admin],
+    [".trust-band", labels.indicators], [".calculator-menu", labels.calculators], [".appointment-note-card", labels.privacy],
+    ["#appointmentPrevMonth", labels.previousMonth], ["#appointmentNextMonth", labels.nextMonth], [".member-options", labels.preferences],
+    ["#staffAvatarClear", labels.removeAvatar], ["#chatToggle", labels.openChat], ["#chatPanel", labels.chatbot],
+    ["#chatClose", labels.closeChat], [".chat-form button[type='submit']", labels.send], ["[data-close-modal]", labels.close],
+    ["[data-close-staff-login]", labels.close], ["[data-close-share]", labels.close], [".purpose-section", labels.purpose],
+    [".purpose-values", labels.values],
+  ];
+  assignments.forEach(([selector, label]) => $$(selector).forEach((node) => node.setAttribute("aria-label", label)));
+}
+
+function applyCurrencyLabels() {
+  $("#currencyToggleValue").textContent = state.currency;
+  const minLabel = $("[data-i18n='filterMin']");
+  const maxLabel = $("[data-i18n='filterMax']");
+  if (minLabel) minLabel.textContent = `Min. ${state.currency}`;
+  if (maxLabel) maxLabel.textContent = `Max. ${state.currency}`;
+  const minInput = $("#filterMin");
+  const maxInput = $("#filterMax");
+  const symbol = CURRENCY_SYMBOLS[state.currency] || "$";
+  $$("input[data-format-number]").forEach(input => {
+    const label = input.closest("label")?.querySelector("span");
+    if (!label) return;
+    const base = label.textContent.replace(/ \((USD|EUR|DOP)\)$/, "");
+    label.textContent = base + " (" + state.currency + ")";
+  });
+  if (minInput) minInput.placeholder = `${state.currency} ${symbol}100,000.00`;
+  if (maxInput) maxInput.placeholder = `${state.currency} ${symbol}450,000.00`;
+}
+
+function syncHeaderSelectStates() {
+  $$("[data-lang-option]").forEach((option) => {
+    const selected = option.dataset.langOption === state.lang;
+    option.classList.toggle("is-active", selected);
+    option.setAttribute("aria-pressed", selected ? "true" : "false");
+  });
+  $$("[data-currency-option]").forEach((option) => {
+    const selected = option.dataset.currencyOption === state.currency;
+    option.classList.toggle("is-active", selected);
+    option.setAttribute("aria-pressed", selected ? "true" : "false");
+  });
+}
+
+function customSelectTargets() {
+  return [
+    "#filterOperation",
+    "#filterType",
+    "#filterZone",
+    "#filterBeds",
+    "#sortProperties",
+    "#memberRole",
+    "#leadInterest",
+  ]
+    .map((selector) => $(selector))
+    .filter(Boolean);
+}
+
+const DISCLOSURE_TRANSITION_MS = 180;
+
+function setDisclosureState(menu, isOpen) {
+  if (!menu) return;
+  window.clearTimeout(menu._disclosureCloseTimer);
+
+  if (isOpen) {
+    menu.hidden = false;
+    window.requestAnimationFrame(() => {
+      if (!menu.hidden) menu.classList.add("is-revealed");
+    });
+    return;
+  }
+
+  menu.classList.remove("is-revealed");
+  menu._disclosureCloseTimer = window.setTimeout(() => {
+    if (!menu.classList.contains("is-revealed")) menu.hidden = true;
+  }, DISCLOSURE_TRANSITION_MS);
+}
+
+function closeSurfaceSelects(exceptId = "") {
+  $$("[data-surface-select]").forEach((shell) => {
+    const isOpen = shell.dataset.surfaceSelect === exceptId;
+    shell.classList.toggle("is-open", isOpen);
+    const toggle = $("[data-surface-select-toggle]", shell);
+    const menu = $("[data-surface-select-menu]", shell);
+    if (toggle) toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    setDisclosureState(menu, isOpen);
+  });
+  openSurfaceSelect = exceptId;
+}
+
+function syncSurfaceSelect(selectOrId) {
+  const select = typeof selectOrId === "string" ? $(selectOrId.startsWith("#") ? selectOrId : `#${selectOrId}`) : selectOrId;
+  if (!select) return;
+
+  let shell = select.closest("[data-surface-select]");
+  if (!shell) {
+    shell = document.createElement("div");
+    shell.className = "surface-select-shell";
+    shell.dataset.surfaceSelect = select.id;
+    select.parentNode.insertBefore(shell, select);
+    shell.appendChild(select);
+
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "surface-select-toggle";
+    toggle.dataset.surfaceSelectToggle = "";
+    toggle.setAttribute("aria-haspopup", "listbox");
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.innerHTML = '<span data-surface-select-value></span><i data-lucide="chevron-down"></i>';
+
+    const menu = document.createElement("div");
+    menu.className = "surface-select-menu";
+    menu.dataset.surfaceSelectMenu = "";
+    menu.hidden = true;
+
+    shell.append(toggle, menu);
+
+    toggle.addEventListener("click", () => {
+      const shouldOpen = openSurfaceSelect !== select.id;
+      closeSurfaceSelects(shouldOpen ? select.id : "");
+    });
+
+    select.addEventListener("change", () => syncSurfaceSelect(select));
+    select.classList.add("surface-select-native");
+  }
+
+  const toggle = $("[data-surface-select-toggle]", shell);
+  const valueNode = $("[data-surface-select-value]", shell);
+  const menu = $("[data-surface-select-menu]", shell);
+  const selectedOption = select.options[select.selectedIndex] || select.options[0];
+  if (valueNode) valueNode.textContent = selectedOption?.textContent?.trim() || "";
+
+  menu.innerHTML = [...select.options]
+    .map((option) => `
+      <button
+        class="surface-select-option${option.selected ? " is-active" : ""}"
+        type="button"
+        data-surface-option="${escapeHtml(option.value)}"
+        ${option.disabled ? "disabled" : ""}
+      >
+        <strong>${escapeHtml(option.textContent.trim())}</strong>
+      </button>
+    `)
+    .join("");
+
+  $$("[data-surface-option]", menu).forEach((button) => {
+    button.addEventListener("click", () => {
+      select.value = button.dataset.surfaceOption;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      closeSurfaceSelects();
+    });
+  });
+
+  toggle?.setAttribute("aria-label", `${select.id}-${selectedOption?.textContent?.trim() || ""}`);
+  shell.classList.toggle("is-open", openSurfaceSelect === select.id);
+  setDisclosureState(menu, openSurfaceSelect === select.id);
+}
+
+function setupSurfaceSelects() {
+  customSelectTargets().forEach((select) => syncSurfaceSelect(select));
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function closeHeaderMenus() {
+  $$("[data-header-dropdown]").forEach((dropdown) => {
+    dropdown.classList.remove("is-open");
+    const toggle = $(".header-select-toggle", dropdown);
+    const menu = $(".header-dropdown-menu", dropdown);
+    if (toggle) toggle.setAttribute("aria-expanded", "false");
+    setDisclosureState(menu, false);
+  });
+}
+
+function toggleHeaderMenu(name) {
+  const dropdown = $(`[data-header-dropdown="${name}"]`);
+  if (!dropdown) return;
+  const menu = $(".header-dropdown-menu", dropdown);
+  const toggle = $(".header-select-toggle", dropdown);
+  const shouldOpen = !dropdown.classList.contains("is-open");
+  closeHeaderMenus();
+  dropdown.classList.toggle("is-open", shouldOpen);
+  if (toggle) toggle.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+  setDisclosureState(menu, shouldOpen);
+}
+
+function applyPageMode() {
+  const pageMode = detectPageMode();
+  document.body.dataset.pageMode = pageMode;
+
+  const onHome = pageMode === "home";
+  const onProperties = pageMode === "properties";
+  const onCalculators = pageMode === "calculators";
+  const onContact = pageMode === "contact";
+  const onAdmin = pageMode === "admin";
+
+  const linkMap = {
+    navAboutLink: onHome ? "#about" : pageLink("home", "#about"),
+    navReviewsLink: onHome ? "#reviews" : pageLink("home", "#reviews"),
+    navBlogLink: onHome ? "#blog" : pageLink("home", "#blog"),
+    navPropertiesLink: onProperties ? "#properties" : pageLink("properties", "#properties"),
+    navFinancingLink: onCalculators ? "#financing" : pageLink("calculators", "#financing"),
+    navContactLink: onContact ? "#contact" : pageLink("contact", "#contact"),
+    navAppointmentLink: onContact ? "#appointments" : pageLink("contact", "#appointments"),
+    navContactMenuLink: onContact ? "#contact" : pageLink("contact", "#contact"),
+  };
+
+  Object.entries(linkMap).forEach(([id, href]) => {
+    const node = $(`#${id}`);
+    if (node) node.setAttribute("href", href);
+  });
+
+  const footerLinkMap = [
+    [".site-footer .footer-brand", onHome ? "#top" : pageLink("home", "#top")],
+    [".site-footer a[href=\"#about\"]", onHome ? "#about" : pageLink("home", "#about")],
+    [".site-footer a[href=\"#properties\"]", onProperties ? "#properties" : pageLink("properties", "#properties")],
+    [".site-footer a[href=\"#financing\"]", onCalculators ? "#financing" : pageLink("calculators", "#financing")],
+    [".site-footer a[href=\"#reservations\"]", onProperties ? "#reservations" : pageLink("properties", "#reservations")],
+    [".site-footer a[href=\"#owners\"]", onProperties ? "#owners" : pageLink("properties", "#owners")],
+    [".site-footer a[href=\"#appointments\"]", onContact ? "#appointments" : pageLink("contact", "#appointments")],
+    [".site-footer a[href=\"#contact\"]", onContact ? "#contact" : pageLink("contact", "#contact")],
+    [".site-footer a[href=\"#adminPanel\"]", onAdmin ? "#adminPanel" : pageLink("admin", "#adminPanel")],
+  ];
+
+  footerLinkMap.forEach(([selector, href]) => {
+    $$(selector).forEach((node) => {
+      node.setAttribute("href", href);
+    });
+  });
+
+  $$("[data-nav-calculator]").forEach((node) => {
+    node.setAttribute("href", onCalculators ? "#financing" : pageLink("calculators", "?tool=" + node.dataset.navCalculator + "#financing"));
+  });
+}
+
+function reorderPrimarySections() {
+  const main = $("main");
+  const trustBand = $(".trust-band", main);
+  const about = $("#about");
+  const appointments = $("#appointments");
+  const contact = $("#contact");
+  const members = $("#members");
+  const pageMode = document.body.dataset.pageMode;
+
+  if (trustBand && about && trustBand.nextElementSibling !== about) {
+    trustBand.insertAdjacentElement("afterend", about);
+  }
+
+  if (!contact || !appointments) return;
+
+  if (pageMode === "contact") {
+    if (contact.nextElementSibling !== appointments) {
+      contact.insertAdjacentElement("afterend", appointments);
+    }
+    if (members && appointments.nextElementSibling !== members) {
+      appointments.insertAdjacentElement("afterend", members);
+    }
+    return;
+  }
+
+  if (contact.previousElementSibling !== appointments) {
+    contact.insertAdjacentElement("beforebegin", appointments);
+  }
+}
+
+function getAppBasePath() {
+  if (window.location.protocol === "file:") return "";
+  const pathname = window.location.pathname || "/";
+  const propertyIndex = pathname.indexOf(PROPERTY_ROUTE_PREFIX);
+  if (propertyIndex >= 0) {
+    return pathname.slice(0, propertyIndex + 1) || "/";
+  }
+  if (pathname.endsWith(".html")) {
+    return pathname.slice(0, pathname.lastIndexOf("/") + 1) || "/";
+  }
+  return pathname.endsWith("/") ? pathname : `${pathname}/`;
+}
+
+function resolveStaticAssetPath(assetPath) {
+  const cleanPath = String(assetPath || "").replace(/^\/+/, "");
+  if (!cleanPath) return "";
+  if (window.location.protocol === "file:") return cleanPath;
+  return new URL(cleanPath, `${window.location.origin}${getAppBasePath()}`).href;
+}
+
+function syncStaticAssets() {
+  $$("[data-asset-path]").forEach((asset) => {
+    const targetPath = resolveStaticAssetPath(asset.dataset.assetPath);
+    if (!targetPath) return;
+    if (asset.tagName === "LINK") {
+      asset.href = targetPath;
+    } else if ("src" in asset) {
+      asset.src = targetPath;
+    }
+  });
+}
+
+function syncSiteFavicon() {
+  const favicon = $("#siteFavicon");
+  if (!favicon) return;
+  const targetPath =
+    state.theme === "dark" ? favicon.dataset.faviconDark || favicon.dataset.faviconLight : favicon.dataset.faviconLight;
+  if (!targetPath) return;
+  favicon.href = resolveStaticAssetPath(targetPath);
+}
+
+function syncBrandLogos() {
+  $$("[data-logo-light][data-logo-dark]").forEach((logo) => {
+    const primaryPath = state.theme === "dark" ? logo.dataset.logoDark : logo.dataset.logoLight;
+    const secondaryPath = state.theme === "dark" ? logo.dataset.logoLight : logo.dataset.logoDark;
+    const fallbackPath = logo.dataset.logoFallback;
+    logo.onerror = () => {
+      if (secondaryPath && logo.src !== resolveStaticAssetPath(secondaryPath)) {
+        logo.src = resolveStaticAssetPath(secondaryPath);
+        return;
+      }
+      if (fallbackPath && logo.src !== resolveStaticAssetPath(fallbackPath)) {
+        logo.onerror = null;
+        logo.src = resolveStaticAssetPath(fallbackPath);
+        return;
+      }
+      logo.onerror = null;
+    };
+    logo.src = resolveStaticAssetPath(primaryPath);
+  });
+}
+
+function applyTheme() {
+  document.body.dataset.theme = state.theme;
+  syncSiteFavicon();
+  syncStaticAssets();
+  syncBrandLogos();
+  const themeToggle = $("#themeToggle");
+  if (!themeToggle) return;
+  themeToggle.innerHTML = state.theme === "dark" ? '<i data-lucide="sun"></i>' : '<i data-lucide="moon"></i>';
+  themeToggle.setAttribute(
+    "aria-label",
+    localized({
+      es: state.theme === "dark" ? "Activar modo claro" : "Activar modo oscuro",
+      en: state.theme === "dark" ? "Enable light mode" : "Enable dark mode",
+      pt: state.theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro",
+    })
+  );
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function populateZoneOptions() {
+  const zoneSelect = $("#filterZone");
+  const selected = zoneSelect.value || "all";
+  const zones = [...new Set(state.properties.map((property) => property.zone).filter(Boolean))].sort();
+  zoneSelect.innerHTML = `<option value="all">${text("optionAllZones")}</option>${zones
+    .map((zone) => `<option value="${escapeHtml(zone)}">${escapeHtml(zone)}</option>`)
+    .join("")}`;
+  zoneSelect.value = zones.includes(selected) ? selected : "all";
+  syncSurfaceSelect(zoneSelect);
+}
+
+function getFilteredProperties() {
+  const operation = $("#filterOperation").value;
+  const type = $("#filterType").value;
+  const zone = $("#filterZone").value;
+  const min = $("#filterMin").value ? toUsd($("#filterMin").value) : 0;
+  const max = $("#filterMax").value ? toUsd($("#filterMax").value) : Infinity;
+  const beds = Number($("#filterBeds").value) || 0;
+  const area = Number($("#filterArea").value) || 0;
+  const sort = $("#sortProperties").value;
+
+  let properties = state.properties.filter((property) => {
+    if (state.showFavorites && !state.favorites.has(property.id)) return false;
+    if (operation === "night" && !property.rentNight) return false;
+    if (operation === "rent" && !property.rentMonth) return false;
+    if (operation !== "all" && operation !== "night" && !property.operations.includes(operation)) return false;
+    if (type !== "all" && property.type !== type) return false;
+    if (zone !== "all" && property.zone !== zone) return false;
+    const filterPrice = primaryPrice(property, operation);
+    if (filterPrice < min) return false;
+    if (filterPrice > max) return false;
+    if (property.beds < beds) return false;
+    if (propertySortArea(property) < area) return false;
+    return true;
+  });
+
+  properties = properties.slice().sort((a, b) => {
+    if (sort === "price-asc") return primaryPrice(a) - primaryPrice(b);
+    if (sort === "price-desc") return primaryPrice(b) - primaryPrice(a);
+    if (sort === "area-asc") return propertySortArea(a) - propertySortArea(b);
+    if (sort === "area-desc") return propertySortArea(b) - propertySortArea(a);
+    if (sort === "recent") return propertyRecentValue(b) - propertyRecentValue(a);
+    return Number(b.featured) - Number(a.featured);
+  });
+
+  return properties;
+}
+
+function renderProperties() {
+  const grid = $("#propertyGrid");
+  const properties = getFilteredProperties();
+  $("#resultsSummary").textContent = properties.length
+    ? `${formatNumber(properties.length)} ${text("results")}`
+    : text("noResults");
+
+  grid.innerHTML = properties.map(renderPropertyCard).join("");
+  setupPropertyImageHovers();
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function swapPropertyImage(media, imageSources, nextIndex) {
+  const images = $$(".property-image", media);
+  if (images.length < 2 || imageSources.length < 2) return;
+
+  const activeSlot = Number(media.dataset.activeSlot || 0);
+  const nextSlot = activeSlot === 0 ? 1 : 0;
+  images[nextSlot].src = imageSources[nextIndex];
+  images[nextSlot].setAttribute("aria-hidden", "false");
+  images[activeSlot].setAttribute("aria-hidden", "true");
+
+  requestAnimationFrame(() => {
+    images[nextSlot].classList.add("active");
+    images[activeSlot].classList.remove("active");
+  });
+
+  media.dataset.activeSlot = String(nextSlot);
+  media.dataset.imageIndex = String(nextIndex);
+}
+
+function resetPropertyImage(media, imageSources) {
+  if (!imageSources.length) return;
+  if (Number(media.dataset.imageIndex || 0) === 0) return;
+  swapPropertyImage(media, imageSources, 0);
+}
+
+function setupPropertyImageHovers() {
+  propertyGalleryTimers.forEach((timer) => clearInterval(timer));
+  propertyGalleryTimers.clear();
+
+  $$("[data-property-gallery]").forEach((media) => {
+    const property = state.properties.find((item) => item.id === media.dataset.propertyGallery);
+    if (!property) return;
+
+    const cardVideo = $(".property-video", media);
+    if (cardVideo) {
+      media.addEventListener("mouseenter", () => {
+        cardVideo.play().catch(() => {});
+      });
+      media.addEventListener("mouseleave", () => {
+        cardVideo.pause();
+      });
+      return;
+    }
+
+    const imageSources = getPropertyImageSources(property);
+    if (imageSources.length < 2) return;
+
+    media.addEventListener("mouseenter", () => {
+      if (propertyGalleryTimers.has(media)) return;
+      const timer = setInterval(() => {
+        const currentIndex = Number(media.dataset.imageIndex || 0);
+        const nextIndex = (currentIndex + 1) % imageSources.length;
+        swapPropertyImage(media, imageSources, nextIndex);
+      }, 1900);
+      propertyGalleryTimers.set(media, timer);
+    });
+
+    media.addEventListener("mouseleave", () => {
+      const timer = propertyGalleryTimers.get(media);
+      if (timer) clearInterval(timer);
+      propertyGalleryTimers.delete(media);
+      resetPropertyImage(media, imageSources);
+    });
+  });
+}
+
+function renderPropertyCardMedia(property) {
+  const mediaItems = getPropertyMediaItems(property);
+  const first = mediaItems[0];
+
+  if (first.type === "video") {
+    const poster = getPropertyCoverImage(property);
+    return `
+      <video
+        class="property-video active"
+        src="${escapeHtml(first.src)}"
+        ${poster ? `poster="${escapeHtml(poster)}"` : ""}
+        muted
+        loop
+        playsinline
+        preload="metadata"
+      ></video>
+    `;
+  }
+
+  const imageSources = getPropertyImageSources(property);
+  const image = imageSources[0] || DEFAULT_IMAGE;
+  const secondImage = imageSources[1] || image;
+  return `
+    <img class="property-image active" src="${escapeHtml(image)}" alt="${escapeHtml(getTitle(property))}" loading="lazy" />
+    <img class="property-image" src="${escapeHtml(secondImage)}" alt="${escapeHtml(getTitle(property))}" loading="lazy" aria-hidden="true" />
+  `;
+}
+
+function renderPropertyCard(property) {
+  const isFavorite = state.favorites.has(property.id);
+  const price = propertyPriceLabel(property);
+  const rentButton = $("#filterOperation")?.value !== "rent" && shouldShowReservation(property)
+    ? `<button class="button button-light" type="button" data-open-property="${property.id}" data-focus-booking="true">
+        <i data-lucide="calendar-check"></i><span>${text("reserve")}</span>
+      </button>`
+      : `<a class="button button-light" href="https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(
+        localized({
+          es: `Hola ${BUSINESS_NAME}, quiero consultar ${getTitle(property)}.`,
+          en: `Hello ${BUSINESS_NAME}, I would like to inquire about ${getTitle(property)}.`,
+          pt: `Olá ${BUSINESS_NAME}, gostaria de consultar ${getTitle(property)}.`,
+        })
+      )}" target="_blank" rel="noreferrer"><i data-lucide="message-circle"></i><span>${text("ask")}</span></a>`;
+
+  return `
+    <article class="property-card">
+      <div class="property-media" data-property-gallery="${property.id}" data-image-index="0" data-active-slot="0">
+        ${renderPropertyCardMedia(property)}
+        <div class="badge-row">
+          <span class="badge ${escapeHtml(property.status)}">${statusLabel(property.status)}</span>
+          <button class="favorite-button ${isFavorite ? "active" : ""}" type="button" data-favorite="${
+            property.id
+          }" aria-label="${escapeHtml(text("favoritesButton"))}">
+            <i data-lucide="heart"></i>
+          </button>
+        </div>
+      </div>
+      <div class="property-body">
+        <h3>${escapeHtml(getTitle(property))}</h3>
+        <p class="property-zone">${escapeHtml(property.zone)} · ${escapeHtml(typeLabel(property.type))} · ${text("propertyCode")} ${escapeHtml(property.code)}</p>
+        <p class="property-price"><strong>${price}</strong></p>
+        <div class="property-specs property-specs-detailed">
+          ${renderModalPropertySpecs(property)}
+        </div>
+        <p>${escapeHtml(getDescription(property))}</p>
+        <div class="property-actions">
+          <button class="button button-primary" type="button" data-open-property="${property.id}">
+            <i data-lucide="home"></i><span>${text("viewDetails")}</span>
+          </button>
+          ${rentButton}
+          <button class="button button-light property-share-button" type="button" data-share-property="${property.id}">
+            <i data-lucide="share-2"></i><span>${text("shareProperty")}</span>
+          </button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function updateFavoriteCount() {
+  $("#favoriteCount").textContent = state.favorites.size;
+  $("#showFavorites").classList.toggle("button-primary", state.showFavorites);
+  $("#showFavorites").classList.toggle("button-light", !state.showFavorites);
+}
+
+function renderReservationPreview() {
+  const rentals = state.properties.filter(shouldShowReservation).slice(0, 2);
+  $("#reservationPreview").innerHTML = rentals
+    .map(
+      (property) => `
+      <button class="mini-stay" type="button" data-open-property="${property.id}" data-focus-booking="true">
+        <img src="${escapeHtml(getPropertyCoverImage(property))}" alt="${escapeHtml(getTitle(property))}" loading="lazy" />
+        <div>
+          <h3>${escapeHtml(getTitle(property))}</h3>
+          <p>${formatCurrency(property.rentNight)}</p>
+        </div>
+      </button>
+    `
+    )
+    .join("");
+}
+
+function calculateMortgage(price, down, annualRate, years) {
+  const principal = Math.max(price - down, 0);
+  const months = Math.max(years * 12, 1);
+  const monthlyRate = annualRate / 100 / 12;
+  const payment = monthlyRate
+    ? (principal * monthlyRate * (1 + monthlyRate) ** months) / ((1 + monthlyRate) ** months - 1)
+    : principal / months;
+  return {
+    principal,
+    payment,
+    interest: payment * months - principal,
+  };
+}
+
+function renderMortgage() {
+  const price = toUsd($("#homePrice").value);
+  const down = toUsd($("#downPayment").value);
+  const rate = Number($("#interestRate").value) || 0;
+  const years = Number($("#loanYears").value) || 1;
+  const result = calculateMortgage(price, down, rate, years);
+  $("#mortgageOutput").innerHTML = `
+    <strong>${text("monthlyEstimate")}: ${formatCurrency(result.payment)}</strong><br />
+    ${text("financedAmount")}: ${formatCurrency(result.principal)}<br />
+    ${text("totalInterest")}: ${formatCurrency(Math.max(result.interest, 0))}
+  `;
+}
+
+function getLoanFromPayment(payment, annualRate, years) {
+  const months = Math.max(years * 12, 1);
+  const monthlyRate = annualRate / 100 / 12;
+  if (!monthlyRate) return payment * months;
+  return (payment * ((1 + monthlyRate) ** months - 1)) / (monthlyRate * (1 + monthlyRate) ** months);
+}
+
+function renderRefinance() {
+  const balance = toUsd($("#currentBalance").value);
+  const currentRate = Number($("#currentRate").value) || 0;
+  const newRate = Number($("#newRate").value) || 0;
+  const years = Number($("#remainingYears").value) || 1;
+  const closingCosts = toUsd($("#closingCosts").value);
+  const current = calculateMortgage(balance, 0, currentRate, years);
+  const refinanced = calculateMortgage(balance + closingCosts, 0, newRate, years);
+  const savings = current.payment - refinanced.payment;
+  const breakEvenMonths = savings > 0 ? Math.ceil(closingCosts / savings) : 0;
+  const breakEvenText = savings > 0
+    ? `${formatNumber(breakEvenMonths)} ${state.lang === "es" ? "meses" : "months"}`
+    : state.lang === "es"
+      ? "Sin ahorro mensual"
+      : "No monthly savings";
+
+  $("#refinanceOutput").innerHTML = `
+    <strong>${text("monthlySavings")}: ${formatCurrency(Math.max(savings, 0))}</strong><br />
+    ${text("currentPayment")}: ${formatCurrency(current.payment)}<br />
+    ${text("newPayment")}: ${formatCurrency(refinanced.payment)}<br />
+    ${text("breakEven")}: ${breakEvenText}
+  `;
+}
+
+function renderAffordability() {
+  const income = toUsd($("#monthlyIncome").value);
+  const debt = toUsd($("#monthlyDebt").value);
+  const down = toUsd($("#affordDown").value);
+  const rate = Number($("#affordRate").value) || 0;
+  const years = Number($("#affordYears").value) || 1;
+  const targetPayment = Math.max(income * 0.32 - debt, 0);
+  const loan = getLoanFromPayment(targetPayment, rate, years);
+  const maxPrice = loan + down;
+
+  $("#affordabilityOutput").innerHTML = `
+    <strong>${text("maxHomePrice")}: ${formatCurrency(maxPrice)}</strong><br />
+    ${text("targetPayment")}: ${formatCurrency(targetPayment)}<br />
+    ${text("financedAmount")}: ${formatCurrency(loan)}
+  `;
+}
+
+function renderRentBuy() {
+  const rent = toUsd($("#monthlyRent").value);
+  const price = toUsd($("#compareHomePrice").value);
+  const down = toUsd($("#compareDownPayment").value);
+  const rate = Number($("#compareRate").value) || 0;
+  const years = Number($("#yearsInHome").value) || 1;
+  const months = years * 12;
+  const mortgage = calculateMortgage(price, down, rate, 20);
+  const rentCost = rent * months;
+  const closingCosts = price * 0.03;
+  const maintenance = price * 0.01 * years;
+  const appreciation = price * ((1.03) ** years - 1);
+  const paymentMonths = Math.min(months, 240);
+  let balance = mortgage.principal;
+  let totalPaid = 0;
+  for (let month = 0; month < paymentMonths; month++) {
+    const interest = balance * rate / 1200;
+    const payment = Math.min(mortgage.payment, balance + interest);
+    balance = Math.max(0, balance + interest - payment);
+    totalPaid += payment;
+  }
+  const principalBuilt = mortgage.principal - balance;
+  const buyCost = down + totalPaid + closingCosts + maintenance - appreciation - principalBuilt;
+  const buyWins = buyCost <= rentCost;
+  const suggestion = buyWins
+    ? state.lang === "es"
+      ? "Comprar puede tener más sentido"
+      : "Buying may make more sense"
+    : state.lang === "es"
+      ? "Alquilar puede ser más flexible"
+      : "Renting may be more flexible";
+
+  $("#rentBuyOutput").innerHTML = `
+    <strong>${text("betterOption")}: ${suggestion}</strong><br />
+    ${text("buyCost")}: ${formatCurrency(Math.max(buyCost, 0))}<br />
+    ${text("rentCost")}: ${formatCurrency(rentCost)}<br />
+    ${text("monthlyEstimate")}: ${formatCurrency(mortgage.payment)}
+  `;
+}
+
+function renderFinanceCalculators() {
+  renderMortgage();
+  renderRefinance();
+  renderAffordability();
+  renderRentBuy();
+}
+
+function buildPaymentRows(amount, months, day) {
+  const rows = [];
+  const today = new Date();
+  for (let i = 1; i <= Math.min(months, 6); i += 1) {
+    const date = new Date(today.getFullYear(), today.getMonth() + i, Math.min(day, 28));
+    rows.push({ date, amount });
+  }
+  return rows;
+}
+
+function renderAutopaySchedule(container, amount, months, day) {
+  const rows = buildPaymentRows(amount, months, day);
+  container.innerHTML = `
+    <strong>${text("firstPayments")}</strong>
+    ${rows
+      .map(
+        (row, index) => `
+        <div class="schedule-row">
+          <span>${index + 1}. ${formatDate(row.date)}</span>
+          <strong>${formatCurrency(row.amount)}</strong>
+        </div>
+      `
+      )
+      .join("")}
+  `;
+}
+
+function stopModalGalleryRotation() {
+  if (modalGalleryTimer) {
+    clearInterval(modalGalleryTimer);
+    modalGalleryTimer = null;
+  }
+}
+
+function getModalMediaItems(modal) {
+  try {
+    const parsed = JSON.parse(modal.dataset.media || "[]");
+    const mediaItems = Array.isArray(parsed) ? parsed.map(normalizeMediaItem).filter(Boolean) : [];
+    return mediaItems.length ? mediaItems : [{ type: "image", src: DEFAULT_IMAGE }];
+  } catch {
+    return [{ type: "image", src: DEFAULT_IMAGE }];
+  }
+}
+
+function renderModalMainMedia(mediaItem, title, poster) {
+  if (mediaItem.type === "video") {
+    return `
+      <video
+        class="modal-gallery-main modal-gallery-video"
+        src="${escapeHtml(mediaItem.src)}"
+        ${poster ? `poster="${escapeHtml(poster)}"` : ""}
+        controls
+        playsinline
+        preload="metadata"
+        muted
+      ></video>
+    `;
+  }
+
+  return `<img class="modal-gallery-main" src="${escapeHtml(mediaItem.src)}" alt="${escapeHtml(title)}" />`;
+}
+
+function renderModalThumbnail(mediaItem, index, title, poster, isActive = false) {
+  const activeClass = isActive ? "active" : "";
+  if (mediaItem.type === "video") {
+    return `
+      <button class="${activeClass}" type="button" data-thumbnail="${index}">
+        <video src="${escapeHtml(mediaItem.src)}" ${poster ? `poster="${escapeHtml(poster)}"` : ""} muted playsinline preload="metadata"></video>
+        <span class="thumbnail-type">Video</span>
+      </button>
+    `;
+  }
+
+  return `
+    <button class="${activeClass}" type="button" data-thumbnail="${index}">
+      <img src="${escapeHtml(mediaItem.src)}" alt="${escapeHtml(title)} ${index + 1}" />
+    </button>
+  `;
+}
+
+function setModalImageByIndex(index) {
+  const modal = $("#propertyModal");
+  const mediaItems = getModalMediaItems(modal);
+  if (!mediaItems.length) return;
+  const safeIndex = (index + mediaItems.length) % mediaItems.length;
+  modal.dataset.modalIndex = String(safeIndex);
+  const mediaFrame = $("#modalMainMedia");
+  if (mediaFrame) {
+    const item = mediaItems[safeIndex] || { type: "image", src: DEFAULT_IMAGE };
+    mediaFrame.innerHTML = renderModalMainMedia(item, modal.dataset.title || "Propiedad", modal.dataset.poster || DEFAULT_IMAGE);
+    const mainVideo = $("video", mediaFrame);
+    if (mainVideo) {
+      mainVideo.currentTime = 0;
+      mainVideo.play().catch(() => {});
+    }
+    const mainImage = $("img", mediaFrame);
+    if (mainImage) {
+      mainImage.dataset.fallbackAttempts = "0";
+    }
+  }
+  $$("[data-thumbnail]", modal).forEach((button) => button.classList.remove("active"));
+  $(`[data-thumbnail="${safeIndex}"]`, modal)?.classList.add("active");
+  bindModalImageFallback();
+}
+
+function bindModalImageFallback() {
+  const modal = $("#propertyModal");
+  const mediaItems = getModalMediaItems(modal);
+  if (!mediaItems.length) return;
+  const mainImage = $("#modalMainMedia img");
+  if (!mainImage) return;
+
+  mainImage.dataset.fallbackAttempts = "0";
+  mainImage.onerror = () => {
+    const attempts = Number(mainImage.dataset.fallbackAttempts || 0);
+    if (attempts >= mediaItems.length) {
+      mainImage.onerror = null;
+      mainImage.src = DEFAULT_IMAGE;
+      return;
+    }
+    mainImage.dataset.fallbackAttempts = String(attempts + 1);
+    const currentIndex = Number(modal.dataset.modalIndex || 0);
+    setModalImageByIndex(currentIndex + 1);
+  };
+
+  $$("[data-thumbnail] img", modal).forEach((thumbnail, index) => {
+    thumbnail.onerror = () => {
+      thumbnail.closest("button")?.remove();
+      if (Number(modal.dataset.modalIndex || 0) === index) {
+        setModalImageByIndex(index + 1);
+      }
+    };
+  });
+}
+
+function startModalGalleryRotation(mediaItems) {
+  stopModalGalleryRotation();
+  if (!mediaItems || mediaItems.length < 2) return;
+  const imageIndexes = mediaItems.map((item, index) => (item.type === "image" ? index : -1)).filter((index) => index >= 0);
+  if (imageIndexes.length < 2) return;
+  modalGalleryTimer = setInterval(() => {
+    const modal = $("#propertyModal");
+    if (modal.hidden || $("video", modal) || window.matchMedia("(prefers-reduced-motion: reduce)").matches || modal.matches(":hover")) return;
+    const currentIndex = Number(modal.dataset.modalIndex || 0);
+    const currentPosition = imageIndexes.indexOf(currentIndex);
+    const safePosition = currentPosition >= 0 ? currentPosition : 0;
+    const nextIndex = imageIndexes[(safePosition + 1) % imageIndexes.length];
+    setModalImageByIndex(nextIndex);
+  }, 2400);
+}
+
+function openPropertyModal(propertyId, focusBooking = false, updateHistory = false) {
+  const property = state.properties.find((item) => item.id === propertyId);
+  if (!property) return;
+
+  const mediaItems = getPropertyMediaItems(property);
+  const poster = getPropertyCoverImage(property);
+  const price = propertyPriceLabel(property);
+
+  $("#modalBody").innerHTML = `
+    <div class="modal-grid">
+      <div class="modal-gallery">
+        <div id="modalMainMedia" class="modal-main-frame">${renderModalMainMedia(
+          mediaItems[0],
+          getTitle(property),
+          poster
+        )}</div>
+        <div class="thumbnail-row">
+          ${mediaItems
+            .map(
+              (item, index) => `
+                ${renderModalThumbnail(item, index, getTitle(property), poster, index === 0)}
+              `
+            )
+            .join("")}
+        </div>
+      </div>
+      <div class="modal-details">
+        <span class="badge ${escapeHtml(property.status)}">${statusLabel(property.status)}</span>
+        <h2 id="modalTitle">${escapeHtml(getTitle(property))}</h2>
+        <p class="property-zone">${escapeHtml(property.zone)} · ${escapeHtml(typeLabel(property.type))} · ${text("propertyCode")} ${escapeHtml(property.code)}</p>
+        <p class="property-price"><strong>${price}</strong></p>
+        <div class="property-specs property-specs-detailed modal-property-specs">
+          ${renderModalPropertySpecs(property)}
+        </div>
+        <p>${escapeHtml(getDescription(property))}</p>
+        <div class="modal-tools">
+          <button class="button button-light" type="button" data-share-property="${property.id}">
+            <i data-lucide="share-2"></i><span>${text("shareProperty")}</span>
+          </button>
+          ${shouldShowReservation(property) ? renderBookingTool(property) : ""}
+          ${property.operations.includes("sale") && property.price ? renderPaymentTool(property) : ""}
+          <a class="button button-primary" href="https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(
+            localized({
+              es: `Hola ${BUSINESS_NAME}, quiero información sobre ${getTitle(property)}.`,
+              en: `Hello ${BUSINESS_NAME}, I would like information about ${getTitle(property)}.`,
+              pt: `Olá ${BUSINESS_NAME}, gostaria de obter informações sobre ${getTitle(property)}.`,
+            })
+          )}" target="_blank" rel="noreferrer">
+            <i data-lucide="message-circle"></i><span>${text("contactAdvisor")}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  `;
+
+  openAccessibleModal($("#propertyModal"), "[data-close-modal]");
+  $("#propertyModal").dataset.propertyId = property.id;
+  $("#propertyModal").dataset.media = JSON.stringify(mediaItems);
+  $("#propertyModal").dataset.poster = poster;
+  $("#propertyModal").dataset.title = getTitle(property);
+  $("#propertyModal").dataset.modalIndex = "0";
+  if (updateHistory) {
+    try {
+      const route = /^https?:$/.test(window.location.protocol)
+        ? propertyRoutePath(property)
+        : `#propiedad=${encodeURIComponent(property.slug)}`;
+      window.history.pushState({ propertySlug: property.slug }, "", route);
+    } catch {}
+  }
+  bindModalImageFallback();
+  startModalGalleryRotation(mediaItems);
+  $$("[data-booking-form]", $("#propertyModal")).forEach((form) => setBookingDateConstraints(form));
+  if (focusBooking) {
+    setTimeout(() => $("[data-booking-tool]", $("#propertyModal"))?.scrollIntoView({ block: "center" }), 60);
+  }
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function parseDateOnly(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  return formatDateInput(date) === value ? date : null;
+}
+
+function getReservationRanges(propertyId) {
+  const saved = JSON.parse(localStorage.getItem(STORAGE.reservations) || "[]");
+  return saved
+    .filter((reservation) => reservation.propertyId === propertyId)
+    .map((reservation) => ({
+      start: parseDateOnly(reservation.checkIn),
+      end: parseDateOnly(reservation.checkOut),
+    }))
+    .filter((range) => range.start && range.end && range.end > range.start);
+}
+
+function renderBookingTool(property) {
+  const today = new Date();
+  const next = new Date();
+  next.setDate(today.getDate() + 2);
+  const checkInDate = formatDateInput(today);
+  const checkOutDate = formatDateInput(next);
+
+  return `
+    <form class="booking-tool" data-booking-tool data-booking-form="${property.id}">
+      <h3>${text("modalBooking")}</h3>
+      <div class="mini-form-grid">
+        <label><span>${text("checkIn")}</span><input name="checkIn" type="date" min="${checkInDate}" value="${checkInDate}" /></label>
+        <label><span>${text("checkOut")}</span><input name="checkOut" type="date" min="${checkOutDate}" value="${checkOutDate}" /></label>
+        <label><span>${text("guests")}</span><input name="guests" type="number" min="1" value="4" /></label>
+        <label><span>${text("leadPhone")}</span><input name="phone" type="tel" placeholder="+1 829 000 0000" /></label>
+      </div>
+      <button class="button button-primary" type="submit">
+        <i data-lucide="calendar-check"></i><span>${text("calculateStay")}</span>
+      </button>
+      <div class="payment-schedule" data-booking-output></div>
+    </form>
+  `;
+}
+
+function renderPaymentTool(property) {
+  return `
+    <form class="payment-tool" data-payment-form="${property.id}">
+      <h3>${text("modalPayment")}</h3>
+      <div class="mini-form-grid">
+        <label><span>${text("downPayment")}</span><input name="down" type="number" value="${Math.round(
+          property.price * 0.2
+        )}" /></label>
+        <label><span>${text("months")}</span><input name="months" type="number" min="1" max="60" value="24" /></label>
+        <label><span>${text("annualRate")}</span><input name="rate" type="number" min="0" step="0.1" value="8.5" /></label>
+        <label><span>${text("paymentDay")}</span><input name="day" type="number" min="1" max="28" value="15" /></label>
+      </div>
+      <button class="button button-primary" type="submit">
+        <i data-lucide="credit-card"></i><span>${text("generate")}</span>
+      </button>
+      <div class="payment-schedule" data-payment-output></div>
+    </form>
+  `;
+}
+
+function closeModal(updateHistory = true) {
+  stopModalGalleryRotation();
+  $$("video", $("#propertyModal")).forEach((video) => video.pause());
+  closeAccessibleModal($("#propertyModal"));
+  if (updateHistory && propertyFromCurrentRoute()) {
+    try {
+      const target = /^https?:$/.test(window.location.protocol) ? propertiesPagePath() + "#properties" : window.location.href.split("#")[0];
+      window.history.replaceState({}, "", target);
+    } catch {}
+  }
+}
+
+function handlePropertyRoute() {
+  const property = propertyFromCurrentRoute();
+  if (property) {
+    if ($("#propertyModal").hidden || $("#propertyModal").dataset.propertyId !== property.id) {
+      openPropertyModal(property.id, false, false);
+    }
+    return;
+  }
+  if (!$("#propertyModal").hidden) closeModal(false);
+  if (/^\/propiedades\/[^/]+$/.test(window.location.pathname)) {
+    showToast(localized({es:"Esta propiedad no está disponible. Explora otras opciones.",en:"This listing is unavailable. Explore other options.",pt:"Este imóvel não está disponível. Explore outras opções."}));
+  }
+}
+
+function handleBookingSubmit(form) {
+  const property = state.properties.find((item) => item.id === form.dataset.bookingForm);
+  if (!property) return;
+
+  const data = new FormData(form);
+  const checkIn = parseDateOnly(data.get("checkIn"));
+  const checkOut = parseDateOnly(data.get("checkOut"));
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  if (!checkIn || !checkOut || checkIn < today || checkOut <= checkIn) {
+    showToast(
+      localized({
+        es: "Selecciona fechas válidas desde hoy en adelante.",
+        en: "Select valid dates from today onward.",
+        pt: "Selecione datas válidas a partir de hoje.",
+      })
+    );
+    return;
+  }
+
+  const guests = Number(data.get("guests")) || 1;
+  const nights = Math.max(Math.round((checkOut - checkIn) / 86400000), 1);
+  const subtotal = nights * property.rentNight;
+  const cleaning = 55;
+  const total = subtotal + cleaning;
+
+  if (!shouldShowReservation(property) || getReservationRanges(property.id).some(range => checkIn < range.end && checkOut > range.start)) {
+    showToast(localized({es:"Fechas no disponibles.",en:"Dates unavailable.",pt:"Datas indisponíveis."}));
+    return;
+  }
+
+  $("[data-booking-output]", form).innerHTML = `
+    <div class="schedule-row"><span>${formatNumber(nights)} ${text("nights")} x ${formatCurrency(
+    property.rentNight
+  )}</span><strong>${formatCurrency(subtotal)}</strong></div>
+    <div class="schedule-row"><span>${text("cleaning")}</span><strong>${formatCurrency(
+    cleaning
+  )}</strong></div>
+    <div class="schedule-row"><span>${text("total")}</span><strong>${formatCurrency(total)}</strong></div>
+    <a class="button button-primary" href="https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(
+      localized({
+        es: `Hola ${BUSINESS_NAME}, quiero reservar ${getTitle(property)} del ${data.get("checkIn")} al ${data.get("checkOut")}.`,
+        en: `Hello ${BUSINESS_NAME}, I would like to book ${getTitle(property)} from ${data.get("checkIn")} to ${data.get("checkOut")}.`,
+        pt: `Olá ${BUSINESS_NAME}, gostaria de reservar ${getTitle(property)} de ${data.get("checkIn")} a ${data.get("checkOut")}.`,
+      })
+    )}" target="_blank" rel="noreferrer">${text("sendReservation")}</a>
+  `;
+  showToast(
+    state.lang === "en"
+      ? "Estimate ready. Send your request by WhatsApp."
+      : state.lang === "pt"
+        ? "Estimativa pronta. Envie pelo WhatsApp."
+        : "Cotización lista. Envía tu solicitud por WhatsApp."
+  );
+  setBookingDateConstraints(form);
+}
+
+function getAllReservations() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE.reservations) || "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveAllReservations(reservations) {
+  localStorage.setItem(STORAGE.reservations, JSON.stringify(reservations));
+}
+
+const LOCAL_BACKUP_KEYS = Object.values(STORAGE).filter(key => key !== STORAGE.staff && key !== STORAGE.session);
+
+function createLocalBackup() {
+  const data = Object.fromEntries(
+    LOCAL_BACKUP_KEYS
+      .filter((key) => key !== STORAGE.session)
+      .map((key) => [key, localStorage.getItem(key)])
+      .filter(([, value]) => value !== null)
+  );
+  return {
+    schema: "meirahgroup.local-backup",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data,
+  };
+}
+
+function downloadLocalBackup() {
+  const backup = JSON.stringify(createLocalBackup(), null, 2);
+  const blob = new Blob([backup], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `meirahgroup-respaldo-${formatDateInput(new Date())}.json`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+  showToast(localized({ es: "Respaldo descargado.", en: "Backup downloaded.", pt: "Backup baixado." }));
+}
+
+function restoreLocalBackup(file) {
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) {
+    showToast(localized({ es: "El respaldo supera el límite de 5 MB.", en: "The backup exceeds the 5 MB limit.", pt: "O backup excede o limite de 5 MB." }));
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const backup = JSON.parse(String(reader.result || ""));
+      if (backup?.schema !== "meirahgroup.local-backup" || !backup.data || typeof backup.data !== "object") {
+        throw new Error("invalid-backup");
+      }
+      const entries = Object.entries(backup.data).filter(
+        ([key, value]) => LOCAL_BACKUP_KEYS.includes(key) && typeof value === "string"
+      );
+      if (!entries.length) throw new Error("empty-backup");
+      const accepted = window.confirm(
+        localized({
+          es: "Restaurar este respaldo reemplazará los datos locales actuales de Meirah Group en este navegador. ¿Continuar?",
+          en: "Restoring this backup will replace the current Meirah Group local data in this browser. Continue?",
+          pt: "Restaurar este backup substituirá os dados locais atuais da Meirah Group neste navegador. Continuar?",
+        })
+      );
+      if (!accepted) return;
+      const previous = LOCAL_BACKUP_KEYS.map(key => [key, localStorage.getItem(key)]);
+      try {
+        LOCAL_BACKUP_KEYS.forEach(key => localStorage.removeItem(key));
+        entries.forEach(([key, value]) => localStorage.setItem(key, value));
+      } catch (error) {
+        LOCAL_BACKUP_KEYS.forEach(key => localStorage.removeItem(key));
+        previous.forEach(([key, value]) => { if (value !== null) localStorage.setItem(key, value); });
+        throw error;
+      }
+      sessionStorage.removeItem(STORAGE.session);
+      window.location.reload();
+    } catch {
+      showToast(localized({ es: "No pudimos leer ese respaldo.", en: "We could not read that backup.", pt: "Não foi possível ler esse backup." }));
+    }
+  };
+  reader.readAsText(file);
+}
+
+function getReservedDateSet(propertyId) {
+  const set = new Set();
+  getReservationRanges(propertyId).forEach((range) => {
+    const cursor = new Date(range.start);
+    while (cursor < range.end) {
+      set.add(formatDateInput(cursor));
+      cursor.setDate(cursor.getDate() + 1);
+    }
+  });
+  return set;
+}
+
+function ensureAdminReservationDates() {
+  const checkInInput = $("#adminReservationCheckIn");
+  const checkOutInput = $("#adminReservationCheckOut");
+  if (!checkInInput || !checkOutInput) return;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayIso = formatDateInput(today);
+
+  checkInInput.min = todayIso;
+  if (!checkInInput.value || checkInInput.value < todayIso) {
+    checkInInput.value = todayIso;
+  }
+
+  const checkInDate = parseDateOnly(checkInInput.value) || today;
+  const nextDay = new Date(checkInDate);
+  nextDay.setDate(nextDay.getDate() + 1);
+  const minCheckOut = formatDateInput(nextDay);
+  checkOutInput.min = minCheckOut;
+  if (!checkOutInput.value || checkOutInput.value <= checkInInput.value) {
+    checkOutInput.value = minCheckOut;
+  }
+}
+
+function getAdminReservationPropertyId() {
+  return $("#adminReservationProperty")?.value || "";
+}
+
+function renderAdminReservationCalendar(propertyId) {
+  const container = $("#adminReservationCalendar");
+  if (!container) return;
+  if (!propertyId) {
+    container.innerHTML = "";
+    return;
+  }
+
+  const localeDays =
+    state.lang === "en"
+      ? ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
+      : state.lang === "pt"
+        ? ["SE", "TE", "QU", "QI", "SE", "SA", "DO"]
+        : ["LU", "MA", "MI", "JU", "VI", "SA", "DO"];
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+  const mondayOffset = (monthStart.getDay() + 6) % 7;
+  const gridStart = new Date(monthStart);
+  gridStart.setDate(monthStart.getDate() - mondayOffset);
+  const reservedDates = getReservedDateSet(propertyId);
+  const todayIso = formatDateInput(today);
+
+  const dayHeaders = localeDays.map((label) => `<div class="admin-reservation-day-head">${label}</div>`).join("");
+  const days = Array.from({ length: 42 }, (_, index) => {
+    const date = new Date(gridStart);
+    date.setDate(gridStart.getDate() + index);
+    const iso = formatDateInput(date);
+    const classes = ["admin-reservation-day"];
+    if (date.getMonth() !== monthStart.getMonth()) classes.push("muted");
+    if (iso === todayIso) classes.push("today");
+    if (reservedDates.has(iso)) classes.push("reserved");
+    return `<div class="${classes.join(" ")}"><span>${date.getDate()}</span></div>`;
+  }).join("");
+
+  container.innerHTML = `
+    <div class="admin-reservation-legend">${text("availabilityHint")}</div>
+    <div class="admin-reservation-grid">${dayHeaders}${days}</div>
+  `;
+}
+
+function renderAdminReservationList(propertyId) {
+  const list = $("#adminReservationList");
+  if (!list) return;
+  if (!propertyId) {
+    list.innerHTML = "";
+    return;
+  }
+
+  const reservations = getAllReservations()
+    .filter((reservation) => reservation.propertyId === propertyId)
+    .sort((a, b) => new Date(a.checkIn) - new Date(b.checkIn));
+
+  if (!reservations.length) {
+    list.innerHTML = `<p>${text("adminReserveEmpty")}</p>`;
+    return;
+  }
+
+  list.innerHTML = reservations
+    .map((reservation) => {
+      const checkIn = parseDateOnly(reservation.checkIn);
+      const checkOut = parseDateOnly(reservation.checkOut);
+      if (!checkIn || !checkOut) return "";
+      return `
+        <article class="admin-reservation-item">
+          <strong>${formatDate(checkIn)} → ${formatDate(checkOut)}</strong>
+          <span>${escapeHtml(reservation.property || "")}</span>
+        </article>
+      `;
+    })
+    .filter(Boolean)
+    .join("");
+}
+
+function syncAdminReservationViews(propertyId = getAdminReservationPropertyId()) {
+  renderAdminReservationCalendar(propertyId);
+  renderAdminReservationList(propertyId);
+}
+
+function saveAdminReservation() {
+  const propertyId = getAdminReservationPropertyId();
+  const checkIn = $("#adminReservationCheckIn")?.value;
+  const checkOut = $("#adminReservationCheckOut")?.value;
+  if (!propertyId || !checkIn || !checkOut) return;
+
+  const start = parseDateOnly(checkIn);
+  const end = parseDateOnly(checkOut);
+  if (!start || !end || end <= start) {
+    showToast(
+      localized({
+        es: "Selecciona un rango válido de reserva.",
+        en: "Select a valid reservation range.",
+        pt: "Selecione um período de reserva válido.",
+      })
+    );
+    return;
+  }
+
+  const property = state.properties.find((item) => item.id === propertyId);
+  if (!property || !shouldShowReservation(property)) {
+    showToast(localized({es:"Propiedad no disponible para reservas.",en:"Property unavailable for bookings.",pt:"Imóvel indisponível para reservas."}));
+    return;
+  }
+  const reservations = getAllReservations();
+  if (getReservationRanges(propertyId).some(range => start < range.end && end > range.start)) {
+    showToast(localized({es:"El período coincide con otra reserva.",en:"Dates overlap another booking.",pt:"As datas coincidem com outra reserva."}));
+    return;
+  }
+  reservations.push({
+    propertyId,
+    property: property ? getTitle(property) : propertyId,
+    checkIn,
+    checkOut,
+    source: "admin",
+    createdAt: new Date().toISOString(),
+  });
+  saveAllReservations(reservations);
+  syncAdminReservationViews(propertyId);
+  showToast(text("adminReserveSaved"));
+}
+
+function clearAdminReservations() {
+  const propertyId = getAdminReservationPropertyId();
+  if (!propertyId) return;
+
+  const reservations = getAllReservations();
+  if (!window.confirm(localized({es:"¿Eliminar todas las reservas de esta propiedad?",en:"Delete all bookings for this property?",pt:"Excluir todas as reservas deste imóvel?"}))) return;
+  const filtered = reservations.filter((reservation) => reservation.propertyId !== propertyId);
+  saveAllReservations(filtered);
+  syncAdminReservationViews(propertyId);
+  showToast(text("adminReserveCleared"));
+}
+
+function handlePaymentSubmit(form) {
+  const property = state.properties.find((item) => item.id === form.dataset.paymentForm);
+  if (!property) return;
+
+  const data = new FormData(form);
+  const down = Number(data.get("down")) || 0;
+  const months = Number(data.get("months")) || 1;
+  const rate = Number(data.get("rate")) || 0;
+  const day = Number(data.get("day")) || 15;
+  const result = calculateMortgage(property.price, down, rate, months / 12);
+  renderAutopaySchedule($("[data-payment-output]", form), result.payment, months, day);
+  showToast(
+    localized({
+      es: "Plan generado. Para cobrar de verdad hay que conectar pasarela y autorización del cliente.",
+      en: "Plan generated. Real charging requires a payment gateway and client authorization.",
+      pt: "Plano gerado. A cobrança real precisa de passarela e autorização do cliente.",
+    })
+  );
+}
+
+function setupAdmin() {
+  const current = currentStaffMember();
+  setupStaffLogin();
+  if (!current || detectPageMode() !== "admin") return;
+  applyAdminPermissions();
+  if (hasStaffPermission("manageProperties")) {
+    populateAdminSelect();
+    populateAdminReservationSelect();
+    ensureAdminReservationDates();
+    syncAdminReservationViews();
+    const first = state.properties[0];
+    if (first) fillAdminForm(first);
+  }
+  setupStaffAdmin();
+  setupCrmAdmin();
+  setupAppointmentAdmin();
+  setupCompanyProfileAdmin();
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function populateCompanyProfileForm() {
+  const form = $("#companyProfileForm");
+  if (!form) return;
+  const profile = state.companyProfile || DEFAULT_COMPANY_PROFILE;
+  const fields = {
+    companyProfileName: "name",
+    companyProfilePhone: "phone",
+    companyProfileEmail: "email",
+    companyProfileAddress: "address",
+    companyProfileCoverage: "coverage",
+    companyProfileHours: "hours",
+    companyProfileLanguages: "languages",
+    companyProfileDescription: "description",
+    companyProfileServices: "services",
+    companyProfileReservationPolicy: "reservationPolicy",
+    companyProfileAppointmentPolicy: "appointmentPolicy",
+    companyProfileFaqs: "faqs",
+    companyProfileAdditional: "additionalInfo",
+  };
+  Object.entries(fields).forEach(([id, key]) => {
+    const field = $(`#${id}`);
+    if (field) field.value = profile[key] || "";
+  });
+}
+
+function collectCompanyProfileForm() {
+  const fields = {
+    name: "companyProfileName",
+    phone: "companyProfilePhone",
+    email: "companyProfileEmail",
+    address: "companyProfileAddress",
+    coverage: "companyProfileCoverage",
+    hours: "companyProfileHours",
+    languages: "companyProfileLanguages",
+    description: "companyProfileDescription",
+    services: "companyProfileServices",
+    reservationPolicy: "companyProfileReservationPolicy",
+    appointmentPolicy: "companyProfileAppointmentPolicy",
+    faqs: "companyProfileFaqs",
+    additionalInfo: "companyProfileAdditional",
+  };
+  return Object.fromEntries(
+    Object.entries(fields).map(([key, id]) => [key, $(`#${id}`)?.value.trim() || ""])
+  );
+}
+
+function setupCompanyProfileAdmin() {
+  const section = $("#companyProfileSection");
+  if (!section) return;
+  section.hidden = !hasStaffPermission("manageStaff");
+  if (!section.hidden) populateCompanyProfileForm();
+}
+
+function populateAdminSelect(selectedId) {
+  const select = $("#adminPropertySelect");
+  select.innerHTML = state.properties
+    .map((property) => `<option value="${property.id}">${escapeHtml(getTitle(property))}</option>`)
+    .join("");
+  if (selectedId) select.value = selectedId;
+}
+
+function populateAdminReservationSelect(selectedId) {
+  const select = $("#adminReservationProperty");
+  if (!select) return;
+
+  const preferredId = selectedId || select.value || $("#adminPropertySelect")?.value || state.properties[0]?.id || "";
+  select.innerHTML = state.properties
+    .map((property) => `<option value="${property.id}">${escapeHtml(getTitle(property))}</option>`)
+    .join("");
+
+  if (preferredId && state.properties.some((property) => property.id === preferredId)) {
+    select.value = preferredId;
+  } else if (state.properties[0]) {
+    select.value = state.properties[0].id;
+  }
+}
+
+function fillAdminForm(property) {
+  $("#adminPropertySelect").value = property.id;
+  const adminReservationProperty = $("#adminReservationProperty");
+  if (adminReservationProperty) {
+    adminReservationProperty.value = property.id;
+    syncAdminReservationViews(property.id);
+  }
+  $("#adminTitleInput").value = property.title;
+  $("#adminTypeInput").value = property.type;
+  $("#adminOperationInput").value = property.nightOnly ? "rent-night" : property.operations.join(",");
+  $("#adminStatusInput").value = property.status;
+  $("#adminPriceInput").value = property.price || "";
+  $("#adminNightInput").value = property.rentNight || "";
+  if ($("#adminMonthInput")) $("#adminMonthInput").value = property.rentMonth || "";
+  $("#adminBedsInput").value = property.beds;
+  $("#adminBathsInput").value = property.baths;
+  $("#adminAreaInput").value = property.area;
+  $("#adminLotInput").value = property.lot || "";
+  $("#adminZoneInput").value = property.zone;
+  setAdminImages(property.images || []);
+  $("#adminDescInput").value = property.description;
+}
+
+function collectAdminProperty(existing) {
+  const title = $("#adminTitleInput").value.trim() || "Nueva propiedad";
+  const code = existing?.code || allocatePropertyCode();
+  const rawOperation = $("#adminOperationInput").value.trim();
+  const normalizedType = normalizePropertyType($("#adminTypeInput").value);
+  const operations = rawOperation === "rent-night"
+    ? ["rent"]
+    : rawOperation.split(",").map((item) => item.trim()).filter(Boolean);
+  const fallbackCoords = fallbackPropertyCoordinates(existing || { id: "" }, state.properties.length);
+  const structureArea = Number($("#adminAreaInput").value) || 0;
+  const lotArea = Number($("#adminLotInput").value) || 0;
+  return {
+    id: existing?.id || `property-${code}-${Date.now()}`,
+    code,
+    slug: existing?.slug || createPropertySlug(title, code),
+    title,
+    titleEn: existing?.titleEn || title,
+    type: normalizedType,
+    operations,
+    status: $("#adminStatusInput").value,
+    zone: $("#adminZoneInput").value.trim() || "Jarabacoa",
+    price: Number($("#adminPriceInput").value) || 0,
+    rentNight: Number($("#adminNightInput").value) || 0,
+    rentMonth: Number($("#adminMonthInput")?.value) || 0,
+    beds: Number($("#adminBedsInput").value) || 0,
+    baths: Number($("#adminBathsInput").value) || 0,
+    area: normalizedType === "Terreno" ? lotArea : structureArea,
+    lot: lotArea || existing?.lot || structureArea || 0,
+    featured: existing?.featured ?? false,
+    lat: isValidCoordinate(existing?.lat) ? Number(existing.lat) : fallbackCoords.lat,
+    lng: isValidCoordinate(existing?.lng) ? Number(existing.lng) : fallbackCoords.lng,
+    coords: existing?.coords || { x: 42 + Math.random() * 16, y: 38 + Math.random() * 24 },
+    distances: existing?.distances || {
+      Supermercado: "8 min",
+      Banco: "10 min",
+      Clinica: "12 min",
+      Parque: "9 min",
+    },
+    description:
+      $("#adminDescInput").value.trim() ||
+      localized({
+        es: "Propiedad agregada al inventario de Meirah Group.",
+        en: "Property added to the Meirah Group inventory.",
+        pt: "Imóvel adicionado ao inventário da Meirah Group.",
+      }),
+    descriptionEn: existing?.descriptionEn || $("#adminDescInput").value.trim(),
+    images: getAdminImages(),
+    nightOnly: rawOperation === "rent-night",
+  };
+}
+
+function addMessage(message, author = "bot") {
+  const bubble = document.createElement("div");
+  bubble.className = `chat-message ${author}`;
+  bubble.textContent = message;
+  $("#chatMessages").appendChild(bubble);
+  $("#chatMessages").scrollTop = $("#chatMessages").scrollHeight;
+}
+
+function localized(copy) {
+  return copy[state.lang] || copy.es || copy.en || "";
+}
+
+function normalizeSearchText(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+function parseCompanyFaqs() {
+  return String(state.companyProfile?.faqs || "")
+    .split(/\r?\n/)
+    .map((line) => {
+      const [question, ...answer] = line.split("|");
+      return { question: question?.trim(), answer: answer.join("|").trim() };
+    })
+    .filter((item) => item.question && item.answer);
+}
+
+function getCompanyProfileAnswer(question) {
+  const q = normalizeSearchText(question);
+  const profile = state.companyProfile || DEFAULT_COMPANY_PROFILE;
+  const hasTerm = (...terms) => terms.some((term) => q.includes(term));
+  const value = (key) => String(profile[key] || "").trim();
+
+  if (hasTerm("horario", "horarios", "hours", "abierto", "open")) {
+    return localized({ es: `Horario: ${value("hours")}`, en: `Business hours: ${value("hours")}`, pt: `Horário: ${value("hours")}` });
+  }
+  if (hasTerm("ubic", "where", "location", "direccion", "address", "jarabacoa")) {
+    return localized({
+      es: `Ubicación: ${value("address")}. Cobertura: ${value("coverage")}`,
+      en: `Location: ${value("address")}. Coverage: ${value("coverage")}`,
+      pt: `Localização: ${value("address")}. Cobertura: ${value("coverage")}`,
+    });
+  }
+  if (hasTerm("servicio", "services", "ofrecen", "offer")) {
+    return localized({ es: `Servicios: ${value("services")}`, en: `Services: ${value("services")}`, pt: `Serviços: ${value("services")}` });
+  }
+  if (hasTerm("zona", "zonas", "areas", "coverage", "cobertura", "trabajan", "work")) {
+    return localized({ es: `Trabajamos en ${value("coverage")}`, en: `We serve ${value("coverage")}`, pt: `Atendemos ${value("coverage")}` });
+  }
+  if (hasTerm("idioma", "language", "portugues", "english", "ingles", "espanol")) {
+    return localized({ es: `Idiomas disponibles: ${value("languages")}`, en: `Available languages: ${value("languages")}`, pt: `Idiomas disponíveis: ${value("languages")}` });
+  }
+  if (hasTerm("reserva", "booking", "airbnb")) {
+    return localized({ es: value("reservationPolicy"), en: value("reservationPolicy"), pt: value("reservationPolicy") });
+  }
+  if (hasTerm("cita", "appointment", "reunion", "reuniao")) {
+    return localized({ es: value("appointmentPolicy"), en: value("appointmentPolicy"), pt: value("appointmentPolicy") });
+  }
+  if (hasTerm("quienes", "quien es", "empresa", "about", "sobre", "meirah")) {
+    return localized({ es: value("description"), en: value("description"), pt: value("description") });
+  }
+  if (hasTerm("correo", "email", "whatsapp", "telefono", "phone", "contato", "contact")) {
+    return localized({
+      es: `Puedes escribirnos al ${value("phone")} o a ${value("email")}.`,
+      en: `You can contact us at ${value("phone")} or ${value("email")}.`,
+      pt: `Você pode falar conosco pelo ${value("phone")} ou ${value("email")}.`,
+    });
+  }
+
+  const questionWords = q.split(/[^a-z0-9]+/).filter((word) => word.length > 3);
+  const faq = parseCompanyFaqs().find((item) =>
+    questionWords.some((word) => normalizeSearchText(item.question).includes(word))
+  );
+  if (faq?.answer) return faq.answer;
+
+  const additionalInfo = value("additionalInfo");
+  return questionWords.some((word) => normalizeSearchText(additionalInfo).includes(word)) ? additionalInfo : "";
+}
+
+function getBotAnswer(question) {
   const q = question.toLowerCase();
   const rentals = state.properties.filter(shouldShowReservation).length;
   const sales = state.properties.filter(property => property.operations.includes("sale") && !["sold","reserved"].includes(property.status)).length;
@@ -4783,31 +6629,6 @@ function bindEvents() {
     } catch (error) {
       console.error("Staff password update failed", error);
       status.textContent = "No se pudo actualizar. Vuelve a iniciar sesión e inténtalo otra vez.";
-    } finally {
-      if (button) button.disabled = false;
-    }
-  });
-
-  $("#staffEmailChangeForm")?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const client = window.meirahSupabase;
-    const email = $("#staffNewEmail").value.trim().toLowerCase();
-    const status = $("#staffEmailChangeStatus");
-    if (!client || !email) return;
-    const button = event.currentTarget.querySelector('button[type="submit"]');
-    if (button) button.disabled = true;
-    status.textContent = "Enviando verificación…";
-    try {
-      const { error } = await client.auth.updateUser(
-        { email },
-        { emailRedirectTo: `${window.location.origin}/admin.html` }
-      );
-      if (error) throw error;
-      event.currentTarget.reset();
-      status.textContent = "Solicitud enviada. Confirma el cambio desde el nuevo correo para actualizar el perfil.";
-    } catch (error) {
-      console.error("Staff email change request failed", error);
-      status.textContent = "No se pudo enviar la verificación. Revisa el correo y vuelve a intentarlo.";
     } finally {
       if (button) button.disabled = false;
     }
