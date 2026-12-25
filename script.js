@@ -1,4 +1,4 @@
-﻿const STORAGE = {
+const STORAGE = {
   properties: "meirahgroup.properties",
   propertyCodeCounter: "meirahgroup.propertyCodeCounter",
   favorites: "meirahgroup.favorites",
@@ -97,15 +97,14 @@ const DEFAULT_STAFF = [
     id: "staff-diego-cueto",
     name: "Diego Cueto",
     username: "diego.cueto",
-    password: "1234",
     role: "developer",
     categoryId: "technology",
     permissions: defaultStaffPermissions("developer"),
     active: true,
-    acceptsAppointments: true,
-    availabilityConfigured: true,
+    acceptsAppointments: false,
+    availabilityConfigured: false,
     phone: BUSINESS_WHATSAPP,
-    email: "diegocuetohawa05@hotmail.com",
+    email: "meirahgroup@gmail.com",
     avatar: "",
     availability: {
       slotDuration: 60,
@@ -126,13 +125,12 @@ const DEFAULT_STAFF = [
     id: "staff-melissa-hawa",
     name: "Melissa Hawa",
     username: "melissa.hawa",
-    password: "1234",
     role: "ceo",
     categoryId: "direction",
     permissions: defaultStaffPermissions("ceo"),
     active: true,
-    acceptsAppointments: true,
-    availabilityConfigured: true,
+    acceptsAppointments: false,
+    availabilityConfigured: false,
     phone: BUSINESS_WHATSAPP,
     email: "melissa@meirahgroup.com",
     avatar: "",
@@ -155,7 +153,6 @@ const DEFAULT_STAFF = [
     id: "staff-juan-perez",
     name: "Juan Pérez",
     username: "juan.perez",
-    password: "demo123",
     role: "advisor",
     categoryId: "commercial",
     permissions: defaultStaffPermissions("advisor"),
@@ -184,7 +181,6 @@ const DEFAULT_STAFF = [
     id: "staff-laura-mendez",
     name: "Laura Méndez",
     username: "laura.mendez",
-    password: "demo123",
     role: "advisor",
     categoryId: "commercial",
     permissions: defaultStaffPermissions("advisor"),
@@ -200,7 +196,6 @@ const DEFAULT_STAFF = [
     id: "staff-carlos-santana",
     name: "Carlos Santana",
     username: "carlos.santana",
-    password: "demo123",
     role: "advisor",
     categoryId: "commercial",
     permissions: defaultStaffPermissions("advisor"),
@@ -216,7 +211,6 @@ const DEFAULT_STAFF = [
     id: "staff-sofia-rosario",
     name: "Sofía Rosario",
     username: "sofia.rosario",
-    password: "demo123",
     role: "operations",
     categoryId: "operations",
     permissions: defaultStaffPermissions("operations"),
@@ -232,7 +226,6 @@ const DEFAULT_STAFF = [
     id: "staff-mateo-guzman",
     name: "Mateo Guzmán",
     username: "mateo.guzman",
-    password: "demo123",
     role: "content",
     categoryId: "creative",
     permissions: defaultStaffPermissions("content"),
@@ -248,7 +241,6 @@ const DEFAULT_STAFF = [
     id: "staff-camila-reyes",
     name: "Camila Reyes",
     username: "camila.reyes",
-    password: "demo123",
     role: "content",
     categoryId: "creative",
     permissions: defaultStaffPermissions("content"),
@@ -264,7 +256,6 @@ const DEFAULT_STAFF = [
     id: "staff-andres-pena",
     name: "Andrés Peña",
     username: "andres.pena",
-    password: "demo123",
     role: "operations",
     categoryId: "operations",
     permissions: defaultStaffPermissions("operations"),
@@ -280,7 +271,6 @@ const DEFAULT_STAFF = [
     id: "staff-valentina-cruz",
     name: "Valentina Cruz",
     username: "valentina.cruz",
-    password: "demo123",
     role: "developer",
     categoryId: "technology",
     permissions: defaultStaffPermissions("developer"),
@@ -590,7 +580,7 @@ const I18N = {
     appointmentEmail: "Correo electrónico (opcional)",
     appointmentMessage: "Mensaje adicional",
     appointmentMessagePlaceholder: "Cuéntanos qué propiedad o tema deseas tratar",
-    appointmentConfirm: "Confirmar cita",
+    appointmentConfirm: "Solicitar cita",
     appointmentConfirmedEyebrow: "Cita registrada",
     appointmentConfirmedTitle: "Tu solicitud está lista",
     appointmentSendWhatsApp: "Enviar resumen por WhatsApp",
@@ -604,8 +594,8 @@ const I18N = {
     appointmentAdvisorHint: "El calendario mostrará únicamente la disponibilidad del agente elegido.",
     appointmentNoStaff: "No hay agentes activos con disponibilidad configurada.",
     appointmentChooseStaffError: "Selecciona un agente para ver disponibilidad",
-    appointmentPrivacyTitle: "Seguro y confidencial",
-    appointmentPrivacyCopy: "Tu información está protegida.",
+    appointmentPrivacyTitle: "Solicitud por WhatsApp",
+    appointmentPrivacyCopy: "Envía el resumen por WhatsApp para que el equipo reciba tu solicitud.",
     appointmentScheduleTitle: "Selecciona fecha y hora",
     appointmentDetailsTitle: "Tus datos",
     appointmentDetailsCopy: "Completa tu información",
@@ -618,7 +608,7 @@ const I18N = {
     staffNew: "Crear usuario",
     staffName: "Nombre completo",
     staffUsername: "Usuario",
-    staffPassword: "Contraseña demo",
+  staffPassword: "Estos perfiles aún se guardan localmente. Las cuentas requieren Supabase Auth.",
     staffRole: "Rol",
     staffRoleSuperAdmin: "Super admin",
     staffRoleAdvisor: "Agente",
@@ -744,7 +734,7 @@ const I18N = {
     blogTwoTitle: "Inicial, tasa y flujo: cómo estimar tu cuota mensual",
     blogThreeMeta: "Legal",
     blogThreeTitle: "Documentos básicos que debes validar antes de separar",
-    contactEyebrow: "Captura de leads",
+    contactEyebrow: "Hablemos",
     contactTitle: "Cuéntanos qué buscas y te contactamos",
     contactHours: "Lunes a viernes 9 a.m. - 5 p.m. | Sábados citas previas.",
     leadName: "Nombre",
@@ -810,7 +800,7 @@ const I18N = {
     footerFinancing: "Calculadoras",
     aiAdvisory: "ChatBOT 24/7",
     memberEyebrow: "Acceso privado",
-    memberTitle: "Inicio de sesión para socios e interesados",
+    memberTitle: "Preferencias de novedades",
     memberCopy:
       "Recibe alertas de nuevas propiedades, cambios de disponibilidad, oportunidades de inversión y publicaciones del blog antes de que se pierdan entre mensajes.",
     memberEmail: "Correo electrónico",
@@ -822,7 +812,7 @@ const I18N = {
     notifyProperties: "Nuevas propiedades",
     notifyBlogs: "Blog y noticias",
     notifyUpdates: "Actualizaciones del mercado",
-    memberSubmit: "Entrar y recibir alertas",
+    memberSubmit: "Guardar preferencias",
     chatPlaceholder: "Escribe tu pregunta",
     footerReservations: "Reservas",
     footerOwners: "Vende o alquila con nosotros",
@@ -962,7 +952,7 @@ const I18N = {
     appointmentEmail: "Email (optional)",
     appointmentMessage: "Additional message",
     appointmentMessagePlaceholder: "Tell us which property or topic you want to discuss",
-    appointmentConfirm: "Confirm appointment",
+    appointmentConfirm: "Request appointment",
     appointmentConfirmedEyebrow: "Appointment registered",
     appointmentConfirmedTitle: "Your request is ready",
     appointmentSendWhatsApp: "Send summary by WhatsApp",
@@ -976,8 +966,8 @@ const I18N = {
     appointmentAdvisorHint: "The calendar will only show the selected agent's real availability.",
     appointmentNoStaff: "No active agents have availability configured.",
     appointmentChooseStaffError: "Select an agent to view availability",
-    appointmentPrivacyTitle: "Secure and confidential",
-    appointmentPrivacyCopy: "Your information is protected.",
+    appointmentPrivacyTitle: "WhatsApp request",
+    appointmentPrivacyCopy: "Send the summary via WhatsApp so the team receives your request.",
     appointmentScheduleTitle: "Choose date and time",
     appointmentDetailsTitle: "Your details",
     appointmentDetailsCopy: "Complete your information",
@@ -990,7 +980,7 @@ const I18N = {
     staffNew: "Create user",
     staffName: "Full name",
     staffUsername: "Username",
-    staffPassword: "Demo password",
+  staffPassword: "These profiles are still stored locally. Accounts require Supabase Auth.",
     staffRole: "Role",
     staffRoleSuperAdmin: "Super admin",
     staffRoleAdvisor: "Agent",
@@ -1116,7 +1106,7 @@ const I18N = {
     blogTwoTitle: "Down payment, rate, and cash flow: estimating your monthly payment",
     blogThreeMeta: "Legal",
     blogThreeTitle: "Basic documents to validate before reserving",
-    contactEyebrow: "Lead capture",
+    contactEyebrow: "Let’s talk",
     contactTitle: "Tell us what you need and we will contact you",
     contactHours: "Monday to Friday 9 a.m. - 5 p.m. | Saturdays by appointment.",
     leadName: "Name",
@@ -1182,7 +1172,7 @@ const I18N = {
     footerFinancing: "Calculators",
     aiAdvisory: "ChatBOT 24/7",
     memberEyebrow: "Private access",
-    memberTitle: "Login for partners and interested clients",
+    memberTitle: "Updates preferences",
     memberCopy:
       "Receive alerts for new properties, availability changes, investment opportunities, and blog posts before they get lost between messages.",
     memberEmail: "Email",
@@ -1194,7 +1184,7 @@ const I18N = {
     notifyProperties: "New properties",
     notifyBlogs: "Blog and news",
     notifyUpdates: "Market updates",
-    memberSubmit: "Sign in and receive alerts",
+    memberSubmit: "Save preferences",
     chatPlaceholder: "Write your question",
     footerReservations: "Bookings",
     footerOwners: "Sell or rent with us",
@@ -1321,7 +1311,7 @@ I18N.pt = {
   appointmentEmail: "E-mail (opcional)",
   appointmentMessage: "Mensagem adicional",
   appointmentMessagePlaceholder: "Conte qual imóvel ou assunto deseja tratar",
-  appointmentConfirm: "Confirmar reunião",
+  appointmentConfirm: "Solicitar reunião",
   appointmentConfirmedEyebrow: "Reunião registrada",
   appointmentConfirmedTitle: "Sua solicitação está pronta",
   appointmentSendWhatsApp: "Enviar resumo por WhatsApp",
@@ -1335,8 +1325,8 @@ I18N.pt = {
   appointmentAdvisorHint: "O calendário mostrará somente a disponibilidade real do agente escolhido.",
   appointmentNoStaff: "Não há agentes ativos com disponibilidade configurada.",
   appointmentChooseStaffError: "Selecione um agente para ver a disponibilidade",
-  appointmentPrivacyTitle: "Seguro e confidencial",
-  appointmentPrivacyCopy: "Suas informações estão protegidas.",
+  appointmentPrivacyTitle: "Solicitação por WhatsApp",
+  appointmentPrivacyCopy: "Envie o resumo pelo WhatsApp para que a equipe receba sua solicitação.",
   appointmentScheduleTitle: "Selecione data e horário",
   appointmentDetailsTitle: "Seus dados",
   appointmentDetailsCopy: "Complete suas informações",
@@ -1349,7 +1339,7 @@ I18N.pt = {
   staffNew: "Criar usuário",
   staffName: "Nome completo",
   staffUsername: "Usuário",
-  staffPassword: "Senha demo",
+  staffPassword: "Estes perfis ainda são armazenados localmente. As contas exigem Supabase Auth.",
   staffRole: "Função",
   staffRoleSuperAdmin: "Super admin",
   staffRoleAdvisor: "Agente",
@@ -1502,7 +1492,7 @@ I18N.pt = {
   contactAdvisor: "Falar com assessor",
   aiAdvisory: "ChatBOT 24/7",
   memberEyebrow: "Acesso privado",
-  memberTitle: "Login para sócios e interessados",
+  memberTitle: "Preferências de novidades",
   memberCopy:
     "Receba alertas de novos imóveis, mudanças de disponibilidade, oportunidades de investimento e posts do blog.",
   memberEmail: "E-mail",
@@ -1514,7 +1504,7 @@ I18N.pt = {
   notifyProperties: "Novos imóveis",
   notifyBlogs: "Blog e notícias",
   notifyUpdates: "Atualizações do mercado",
-  memberSubmit: "Entrar e receber alertas",
+  memberSubmit: "Salvar preferências",
 };
 
 // Portuguese starts from the Spanish dictionary above; these overrides keep every
@@ -1554,7 +1544,7 @@ Object.assign(I18N.pt, {
   paymentMonths: "Quantidade de pagamentos",
   scheduleAutopay: "Gerar plano",
   reservationEyebrow: "Aluguéis e estadias",
-  contactEyebrow: "Captação de leads",
+  contactEyebrow: "Vamos conversar",
   leadConsent: "Concordo que a Meirah Group entre em contato sobre minha solicitação.",
   adminEyebrow: "Modo interno",
   adminSelect: "Editar imóvel",
@@ -1834,14 +1824,6 @@ function setStaffAvatarValue(value = "") {
   refreshStaffAvatarPreview();
 }
 
-function setStaffPasswordVisibility(visible) {
-  const input = $("#staffPasswordInput");
-  const button = $("#toggleStaffPassword");
-  if (!input || !button) return;
-  input.type = visible ? "text" : "password";
-  button.textContent = text(visible ? "staffPasswordHide" : "staffPasswordShow");
-}
-
 async function resizeStaffAvatarFile(file) {
   const dataUrl = await new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -1871,9 +1853,8 @@ function upgradeDefaultStaffProfiles(staff) {
     const updated = { ...member };
     if (!updated.name || /^diego cueto( hawa)?$/i.test(updated.name)) updated.name = "Diego Cueto";
     if (!updated.username || /^(diego|diego cueto|diego c\. hawa)$/i.test(updated.username)) updated.username = "diego.cueto";
-    if (!updated.password || updated.password === "demo123") updated.password = "1234";
-    if (!updated.email || /^diego@meirahgroup\.com$/i.test(updated.email)) {
-      updated.email = "diegocuetohawa05@hotmail.com";
+    if (!updated.email || /^(?:diego@meirahgroup\.com|diegocuetohawa05@hotmail\.com)$/i.test(updated.email)) {
+      updated.email = "meirahgroup@gmail.com";
     }
     return normalizeStaffMember(updated);
   });
@@ -1974,7 +1955,6 @@ function normalizeStaffMember(member, index = 0) {
     id: String(member?.id || `staff-${Date.now()}-${index}`),
     name: repairMojibakeText(String(member?.name || `Usuario ${index + 1}`)),
     username: String(member?.username || `usuario${index + 1}`).trim(),
-    password: String(member?.password || "demo123"),
     role,
     categoryId: staffCategories.some((category) => category.id === member?.categoryId)
       ? member.categoryId
@@ -2082,6 +2062,64 @@ function saveStaffSession(member) {
   else sessionStorage.removeItem(STORAGE.session);
 }
 
+function normalizeSupabaseStaff(profile, directory, fallback = {}) {
+  return normalizeStaffMember({
+    ...fallback,
+    id: profile.id,
+    name: profile.full_name,
+    username: fallback.username || String(profile.email || "").split("@")[0],
+    email: profile.email,
+    role: profile.role,
+    categoryId: profile.category_id,
+    permissions: profile.permissions || {},
+    active: profile.active === true,
+    avatar: directory?.avatar_url || fallback.avatar || "",
+    acceptsAppointments: directory?.accepts_appointments === true,
+    availabilityConfigured: directory?.availability_configured === true,
+    availability: directory?.availability || fallback.availability || {},
+  });
+}
+
+async function restoreSupabaseStaffSession() {
+  const client = window.meirahSupabase;
+  if (!client) {
+    state.session = null;
+    return;
+  }
+  try {
+    const { data: { session } = {} } = await client.auth.getSession();
+    if (!session?.user?.id) {
+      state.session = null;
+      sessionStorage.removeItem(STORAGE.session);
+      return;
+    }
+    const { data: profile, error } = await client
+      .from("staff_profiles")
+      .select("id,full_name,email,role,category_id,permissions,active")
+      .eq("id", session.user.id)
+      .maybeSingle();
+    if (error || !profile?.active) {
+      await client.auth.signOut({ scope: "local" });
+      state.session = null;
+      sessionStorage.removeItem(STORAGE.session);
+      return;
+    }
+    const fallback = state.staff.find((item) => item.email.toLowerCase() === String(profile.email).toLowerCase()) || {};
+    const { data: directory } = await client
+      .from("staff_directory")
+      .select("avatar_url,accepts_appointments,availability_configured,availability")
+      .eq("id", profile.id)
+      .maybeSingle();
+    const member = normalizeSupabaseStaff(profile, directory, fallback);
+    state.staff = [...state.staff.filter((item) => item.id !== member.id && item.email.toLowerCase() !== member.email.toLowerCase()), member];
+    state.session = { staffId: member.id, createdAt: new Date().toISOString() };
+    sessionStorage.setItem(STORAGE.session, JSON.stringify(state.session));
+  } catch (error) {
+    console.error("Staff session restore failed", error);
+    state.session = null;
+  }
+}
+
 function currentStaffMember() {
   return state.staff.find((member) => member.id === state.session?.staffId && member.active) || null;
 }
@@ -2144,6 +2182,8 @@ function allocatePropertyCode() {
 }
 
 function loadProperties() {
+  const localDemoMode = ["localhost", "127.0.0.1"].includes(window.location.hostname) || window.location.protocol === "file:";
+  if (!localDemoMode) return [];
   const saved = localStorage.getItem(STORAGE.properties);
   if (!saved) {
     const properties = normalizeProperties(structuredClone(BASE_PROPERTIES));
@@ -2153,7 +2193,7 @@ function loadProperties() {
 
   try {
     const parsed = JSON.parse(saved);
-    const properties = Array.isArray(parsed) && parsed.length
+    const properties = Array.isArray(parsed)
       ? normalizeProperties(parsed)
       : normalizeProperties(structuredClone(BASE_PROPERTIES));
     localStorage.setItem(STORAGE.properties, JSON.stringify(properties));
@@ -2232,7 +2272,7 @@ function normalizeProperties(list) {
     const normalized = {
       ...property,
       code,
-      slug: createPropertySlug(property.title, code),
+      slug: property.slug || createPropertySlug(property.title, code),
       title: repairMojibakeText(property.title),
       titleEn: repairMojibakeText(property.titleEn),
       type: normalizePropertyType(property.type),
@@ -2245,12 +2285,72 @@ function normalizeProperties(list) {
       lng: isValidCoordinate(property.lng) ? Number(property.lng) : fallbackCoords.lng,
       images: normalizedMedia.length ? normalizedMedia : [DEFAULT_IMAGE],
     };
-    if (normalized.id === "villa-riverstone") {
-      normalized.images = RIVERSTONE_IMAGES;
-    }
     syncPropertyCodeCounter(codeNumber);
     return normalized;
   });
+}
+
+async function hydratePublishedInventory() {
+  const client = window.meirahSupabase;
+  if (!client) return;
+  try {
+    const { data, error } = await client
+      .from("properties")
+      .select("*,property_offers(*),property_media(*)")
+      .eq("published", true)
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    if (!Array.isArray(data) || !data.length) return;
+
+    const remote = data.map((row) => {
+      const offers = (row.property_offers || []).filter((offer) => offer.status === "available");
+      const sale = offers.find((offer) => offer.operation === "sale");
+      const monthly = offers.find((offer) => offer.operation === "rent_month");
+      const nightly = offers.find((offer) => offer.operation === "rent_night");
+      const media = [...(row.property_media || [])]
+        .sort((a, b) => Number(a.sort_order) - Number(b.sort_order))
+        .map((item) => ({
+          type: item.media_type,
+          src: client.storage.from("property-media").getPublicUrl(item.storage_path).data.publicUrl,
+          alt: item.alt_text || row.title,
+          isCover: item.is_cover,
+        }));
+      const operations = [sale ? "sale" : "", monthly || nightly ? "rent" : ""].filter(Boolean);
+      const primaryOffer = sale || monthly || nightly;
+      return {
+        id: row.id,
+        code: row.code,
+        slug: row.slug,
+        title: row.title,
+        titleEn: row.title_en,
+        description: row.description,
+        descriptionEn: row.description_en,
+        zone: row.zone,
+        type: row.property_type,
+        beds: row.beds,
+        baths: row.baths,
+        area: row.built_area,
+        lot: row.land_area,
+        lat: row.latitude,
+        lng: row.longitude,
+        featured: false,
+        operations,
+        status: sale ? "sale" : "rent",
+        price: Number(sale?.amount || monthly?.amount || 0),
+        rentMonth: Number(monthly?.amount || 0),
+        rentNight: Number(nightly?.amount || 0),
+        currency: primaryOffer?.currency || "USD",
+        images: media.length ? media : [DEFAULT_IMAGE],
+      };
+    });
+    state.properties = normalizeProperties(remote);
+    populateZoneOptions();
+    renderProperties();
+    renderReservationPreview();
+    handlePropertyRoute();
+  } catch (error) {
+    console.error("Published inventory could not be loaded from Supabase", error);
+  }
 }
 
 function saveProperties() {
@@ -2360,9 +2460,7 @@ function propertyFromCurrentRoute() {
 }
 
 function propertyShareText(property) {
-  const price = property.operations.includes("sale") && property.price
-    ? formatCurrency(property.price)
-    : formatCurrency(property.rentNight);
+  const price = propertyPriceLabel(property);
   return [
     getTitle(property),
     `${text("propertyCode")}: ${property.code}`,
@@ -2688,12 +2786,20 @@ function typeLabel(type) {
 }
 
 function shouldShowReservation(property) {
-  return property.operations.includes("rent") && property.status !== "sale";
+  return property.operations.includes("rent") && property.rentNight > 0 && !["reserved", "sold"].includes(property.status);
 }
 
-function primaryPrice(property) {
+function primaryPrice(property, operation = $("#filterOperation")?.value || "all") {
+  if (operation === "night") return property.rentNight || 0;
+  if (operation === "rent") return property.rentMonth || 0;
   if (property.operations.includes("sale") && property.price) return property.price;
-  return property.rentNight || 0;
+  return property.rentNight || property.rentMonth || 0;
+}
+
+function propertyPriceLabel(property) {
+  const operation = $("#filterOperation")?.value || "all";
+  const period = operation === "rent" || (operation !== "night" && !property.price && !property.rentNight) ? localized({es:" / mes",en:" / month",pt:" / mês"}) : operation === "night" || !property.price ? localized({es:" / noche",en:" / night",pt:" / noite"}) : "";
+  return formatCurrency(primaryPrice(property)) + period;
 }
 
 function propertySortArea(property) {
@@ -2815,6 +2921,12 @@ function applyCurrencyLabels() {
   const minInput = $("#filterMin");
   const maxInput = $("#filterMax");
   const symbol = CURRENCY_SYMBOLS[state.currency] || "$";
+  $$("input[data-format-number]").forEach(input => {
+    const label = input.closest("label")?.querySelector("span");
+    if (!label) return;
+    const base = label.textContent.replace(/ \((USD|EUR|DOP)\)$/, "");
+    label.textContent = base + " (" + state.currency + ")";
+  });
   if (minInput) minInput.placeholder = `${state.currency} ${symbol}100,000.00`;
   if (maxInput) maxInput.placeholder = `${state.currency} ${symbol}450,000.00`;
 }
@@ -3018,7 +3130,7 @@ function applyPageMode() {
   });
 
   $$("[data-nav-calculator]").forEach((node) => {
-    node.setAttribute("href", onCalculators ? "#financing" : pageLink("calculators", "#financing"));
+    node.setAttribute("href", onCalculators ? "#financing" : pageLink("calculators", "?tool=" + node.dataset.navCalculator + "#financing"));
   });
 }
 
@@ -3157,14 +3269,15 @@ function getFilteredProperties() {
   let properties = state.properties.filter((property) => {
     if (state.showFavorites && !state.favorites.has(property.id)) return false;
     if (operation === "night" && !property.rentNight) return false;
+    if (operation === "rent" && !property.rentMonth) return false;
     if (operation !== "all" && operation !== "night" && !property.operations.includes(operation)) return false;
     if (type !== "all" && property.type !== type) return false;
     if (zone !== "all" && property.zone !== zone) return false;
-    const filterPrice = operation === "rent" || operation === "night" ? property.rentNight : primaryPrice(property);
+    const filterPrice = primaryPrice(property, operation);
     if (filterPrice < min) return false;
     if (filterPrice > max) return false;
     if (property.beds < beds) return false;
-    if (property.area < area) return false;
+    if (propertySortArea(property) < area) return false;
     return true;
   });
 
@@ -3288,10 +3401,8 @@ function renderPropertyCardMedia(property) {
 
 function renderPropertyCard(property) {
   const isFavorite = state.favorites.has(property.id);
-  const price = property.operations.includes("sale") && property.price
-    ? formatCurrency(property.price)
-    : formatCurrency(property.rentNight);
-  const rentButton = shouldShowReservation(property)
+  const price = propertyPriceLabel(property);
+  const rentButton = $("#filterOperation")?.value !== "rent" && shouldShowReservation(property)
     ? `<button class="button button-light" type="button" data-open-property="${property.id}" data-focus-booking="true">
         <i data-lucide="calendar-check"></i><span>${text("reserve")}</span>
       </button>`
@@ -3345,7 +3456,7 @@ function updateFavoriteCount() {
 }
 
 function renderReservationPreview() {
-  const rentals = state.properties.filter((property) => shouldShowReservation(property)).slice(0, 2);
+  const rentals = state.properties.filter(shouldShowReservation).slice(0, 2);
   $("#reservationPreview").innerHTML = rentals
     .map(
       (property) => `
@@ -3376,8 +3487,8 @@ function calculateMortgage(price, down, annualRate, years) {
 }
 
 function renderMortgage() {
-  const price = parseNumericInput($("#homePrice").value);
-  const down = parseNumericInput($("#downPayment").value);
+  const price = toUsd($("#homePrice").value);
+  const down = toUsd($("#downPayment").value);
   const rate = Number($("#interestRate").value) || 0;
   const years = Number($("#loanYears").value) || 1;
   const result = calculateMortgage(price, down, rate, years);
@@ -3396,16 +3507,16 @@ function getLoanFromPayment(payment, annualRate, years) {
 }
 
 function renderRefinance() {
-  const balance = parseNumericInput($("#currentBalance").value);
+  const balance = toUsd($("#currentBalance").value);
   const currentRate = Number($("#currentRate").value) || 0;
   const newRate = Number($("#newRate").value) || 0;
   const years = Number($("#remainingYears").value) || 1;
-  const closingCosts = parseNumericInput($("#closingCosts").value);
+  const closingCosts = toUsd($("#closingCosts").value);
   const current = calculateMortgage(balance, 0, currentRate, years);
   const refinanced = calculateMortgage(balance + closingCosts, 0, newRate, years);
   const savings = current.payment - refinanced.payment;
   const breakEvenMonths = savings > 0 ? Math.ceil(closingCosts / savings) : 0;
-  const breakEvenText = breakEvenMonths
+  const breakEvenText = savings > 0
     ? `${formatNumber(breakEvenMonths)} ${state.lang === "es" ? "meses" : "months"}`
     : state.lang === "es"
       ? "Sin ahorro mensual"
@@ -3420,9 +3531,9 @@ function renderRefinance() {
 }
 
 function renderAffordability() {
-  const income = parseNumericInput($("#monthlyIncome").value);
-  const debt = parseNumericInput($("#monthlyDebt").value);
-  const down = parseNumericInput($("#affordDown").value);
+  const income = toUsd($("#monthlyIncome").value);
+  const debt = toUsd($("#monthlyDebt").value);
+  const down = toUsd($("#affordDown").value);
   const rate = Number($("#affordRate").value) || 0;
   const years = Number($("#affordYears").value) || 1;
   const targetPayment = Math.max(income * 0.32 - debt, 0);
@@ -3437,9 +3548,9 @@ function renderAffordability() {
 }
 
 function renderRentBuy() {
-  const rent = parseNumericInput($("#monthlyRent").value);
-  const price = parseNumericInput($("#compareHomePrice").value);
-  const down = parseNumericInput($("#compareDownPayment").value);
+  const rent = toUsd($("#monthlyRent").value);
+  const price = toUsd($("#compareHomePrice").value);
+  const down = toUsd($("#compareDownPayment").value);
   const rate = Number($("#compareRate").value) || 0;
   const years = Number($("#yearsInHome").value) || 1;
   const months = years * 12;
@@ -3448,8 +3559,17 @@ function renderRentBuy() {
   const closingCosts = price * 0.03;
   const maintenance = price * 0.01 * years;
   const appreciation = price * ((1.03) ** years - 1);
-  const principalBuilt = Math.max((price - down) - Math.max((price - down) - mortgage.payment * months * 0.42, 0), 0);
-  const buyCost = down + mortgage.payment * months + closingCosts + maintenance - appreciation - principalBuilt;
+  const paymentMonths = Math.min(months, 240);
+  let balance = mortgage.principal;
+  let totalPaid = 0;
+  for (let month = 0; month < paymentMonths; month++) {
+    const interest = balance * rate / 1200;
+    const payment = Math.min(mortgage.payment, balance + interest);
+    balance = Math.max(0, balance + interest - payment);
+    totalPaid += payment;
+  }
+  const principalBuilt = mortgage.principal - balance;
+  const buyCost = down + totalPaid + closingCosts + maintenance - appreciation - principalBuilt;
   const buyWins = buyCost <= rentCost;
   const suggestion = buyWins
     ? state.lang === "es"
@@ -3616,7 +3736,7 @@ function startModalGalleryRotation(mediaItems) {
   if (imageIndexes.length < 2) return;
   modalGalleryTimer = setInterval(() => {
     const modal = $("#propertyModal");
-    if (modal.hidden) return;
+    if (modal.hidden || $("video", modal) || window.matchMedia("(prefers-reduced-motion: reduce)").matches || modal.matches(":hover")) return;
     const currentIndex = Number(modal.dataset.modalIndex || 0);
     const currentPosition = imageIndexes.indexOf(currentIndex);
     const safePosition = currentPosition >= 0 ? currentPosition : 0;
@@ -3631,9 +3751,7 @@ function openPropertyModal(propertyId, focusBooking = false, updateHistory = fal
 
   const mediaItems = getPropertyMediaItems(property);
   const poster = getPropertyCoverImage(property);
-  const price = property.operations.includes("sale") && property.price
-    ? formatCurrency(property.price)
-    : formatCurrency(property.rentNight);
+  const price = propertyPriceLabel(property);
 
   $("#modalBody").innerHTML = `
     <div class="modal-grid">
@@ -3706,10 +3824,10 @@ function openPropertyModal(propertyId, focusBooking = false, updateHistory = fal
 }
 
 function parseDateOnly(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  date.setHours(0, 0, 0, 0);
-  return date;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  return formatDateInput(date) === value ? date : null;
 }
 
 function getReservationRanges(propertyId) {
@@ -3773,8 +3891,7 @@ function closeModal(updateHistory = true) {
   closeAccessibleModal($("#propertyModal"));
   if (updateHistory && propertyFromCurrentRoute()) {
     try {
-      const basePath = propertyRouteBase() || "/";
-      const target = /^https?:$/.test(window.location.protocol) ? basePath : window.location.href.split("#")[0];
+      const target = /^https?:$/.test(window.location.protocol) ? propertiesPagePath() + "#properties" : window.location.href.split("#")[0];
       window.history.replaceState({}, "", target);
     } catch {}
   }
@@ -3789,6 +3906,9 @@ function handlePropertyRoute() {
     return;
   }
   if (!$("#propertyModal").hidden) closeModal(false);
+  if (/^\/propiedades\/[^/]+$/.test(window.location.pathname)) {
+    showToast(localized({es:"Esta propiedad no está disponible. Explora otras opciones.",en:"This listing is unavailable. Explore other options.",pt:"Este imóvel não está disponível. Explore outras opções."}));
+  }
 }
 
 function handleBookingSubmit(form) {
@@ -3796,14 +3916,11 @@ function handleBookingSubmit(form) {
   if (!property) return;
 
   const data = new FormData(form);
-  const checkIn = new Date(data.get("checkIn"));
-  const checkOut = new Date(data.get("checkOut"));
+  const checkIn = parseDateOnly(data.get("checkIn"));
+  const checkOut = parseDateOnly(data.get("checkOut"));
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  checkIn.setHours(0, 0, 0, 0);
-  checkOut.setHours(0, 0, 0, 0);
-
-  if (checkIn < today || checkOut <= checkIn) {
+  if (!checkIn || !checkOut || checkIn < today || checkOut <= checkIn) {
     showToast(
       localized({
         es: "Selecciona fechas válidas desde hoy en adelante.",
@@ -3820,20 +3937,10 @@ function handleBookingSubmit(form) {
   const cleaning = 55;
   const total = subtotal + cleaning;
 
-  const reservation = {
-    propertyId: property.id,
-    property: getTitle(property),
-    checkIn: data.get("checkIn"),
-    checkOut: data.get("checkOut"),
-    guests,
-    phone: data.get("phone"),
-    comments: String(data.get("comments") || "").trim(),
-    total,
-    createdAt: new Date().toISOString(),
-  };
-  const saved = JSON.parse(localStorage.getItem(STORAGE.reservations) || "[]");
-  saved.push(reservation);
-  localStorage.setItem(STORAGE.reservations, JSON.stringify(saved));
+  if (!shouldShowReservation(property) || getReservationRanges(property.id).some(range => checkIn < range.end && checkOut > range.start)) {
+    showToast(localized({es:"Fechas no disponibles.",en:"Dates unavailable.",pt:"Datas indisponíveis."}));
+    return;
+  }
 
   $("[data-booking-output]", form).innerHTML = `
     <div class="schedule-row"><span>${formatNumber(nights)} ${text("nights")} x ${formatCurrency(
@@ -3853,10 +3960,10 @@ function handleBookingSubmit(form) {
   `;
   showToast(
     state.lang === "en"
-      ? "Booking estimate saved."
+      ? "Estimate ready. Send your request by WhatsApp."
       : state.lang === "pt"
-        ? "Estimativa de reserva salva."
-        : "Reserva calculada y guardada."
+        ? "Estimativa pronta. Envie pelo WhatsApp."
+        : "Cotización lista. Envía tu solicitud por WhatsApp."
   );
   setBookingDateConstraints(form);
 }
@@ -3874,7 +3981,7 @@ function saveAllReservations(reservations) {
   localStorage.setItem(STORAGE.reservations, JSON.stringify(reservations));
 }
 
-const LOCAL_BACKUP_KEYS = [...new Set([...Object.values(STORAGE), "meirahgroup.staffSeedVersion"])];
+const LOCAL_BACKUP_KEYS = Object.values(STORAGE).filter(key => key !== STORAGE.staff && key !== STORAGE.session);
 
 function createLocalBackup() {
   const data = Object.fromEntries(
@@ -3930,8 +4037,15 @@ function restoreLocalBackup(file) {
         })
       );
       if (!accepted) return;
-      LOCAL_BACKUP_KEYS.forEach((key) => localStorage.removeItem(key));
-      entries.forEach(([key, value]) => localStorage.setItem(key, value));
+      const previous = LOCAL_BACKUP_KEYS.map(key => [key, localStorage.getItem(key)]);
+      try {
+        LOCAL_BACKUP_KEYS.forEach(key => localStorage.removeItem(key));
+        entries.forEach(([key, value]) => localStorage.setItem(key, value));
+      } catch (error) {
+        LOCAL_BACKUP_KEYS.forEach(key => localStorage.removeItem(key));
+        previous.forEach(([key, value]) => { if (value !== null) localStorage.setItem(key, value); });
+        throw error;
+      }
       sessionStorage.removeItem(STORAGE.session);
       window.location.reload();
     } catch {
@@ -4081,7 +4195,15 @@ function saveAdminReservation() {
   }
 
   const property = state.properties.find((item) => item.id === propertyId);
+  if (!property || !shouldShowReservation(property)) {
+    showToast(localized({es:"Propiedad no disponible para reservas.",en:"Property unavailable for bookings.",pt:"Imóvel indisponível para reservas."}));
+    return;
+  }
   const reservations = getAllReservations();
+  if (getReservationRanges(propertyId).some(range => start < range.end && end > range.start)) {
+    showToast(localized({es:"El período coincide con otra reserva.",en:"Dates overlap another booking.",pt:"As datas coincidem com outra reserva."}));
+    return;
+  }
   reservations.push({
     propertyId,
     property: property ? getTitle(property) : propertyId,
@@ -4100,6 +4222,7 @@ function clearAdminReservations() {
   if (!propertyId) return;
 
   const reservations = getAllReservations();
+  if (!window.confirm(localized({es:"¿Eliminar todas las reservas de esta propiedad?",en:"Delete all bookings for this property?",pt:"Excluir todas as reservas deste imóvel?"}))) return;
   const filtered = reservations.filter((reservation) => reservation.propertyId !== propertyId);
   saveAllReservations(filtered);
   syncAdminReservationViews(propertyId);
@@ -4129,7 +4252,7 @@ function handlePaymentSubmit(form) {
 function setupAdmin() {
   const current = currentStaffMember();
   setupStaffLogin();
-  if (!current) return;
+  if (!current || detectPageMode() !== "admin") return;
   applyAdminPermissions();
   if (hasStaffPermission("manageProperties")) {
     populateAdminSelect();
@@ -4236,13 +4359,13 @@ function fillAdminForm(property) {
   $("#adminStatusInput").value = property.status;
   $("#adminPriceInput").value = property.price || "";
   $("#adminNightInput").value = property.rentNight || "";
+  if ($("#adminMonthInput")) $("#adminMonthInput").value = property.rentMonth || "";
   $("#adminBedsInput").value = property.beds;
   $("#adminBathsInput").value = property.baths;
   $("#adminAreaInput").value = property.area;
   $("#adminLotInput").value = property.lot || "";
   $("#adminZoneInput").value = property.zone;
-  $("#adminImagesInput").value = (property.images || []).join(", ");
-  renderAdminImageList();
+  setAdminImages(property.images || []);
   $("#adminDescInput").value = property.description;
 }
 
@@ -4260,15 +4383,16 @@ function collectAdminProperty(existing) {
   return {
     id: existing?.id || `property-${code}-${Date.now()}`,
     code,
-    slug: createPropertySlug(title, code),
+    slug: existing?.slug || createPropertySlug(title, code),
     title,
     titleEn: existing?.titleEn || title,
     type: normalizedType,
     operations,
-    status: rawOperation === "rent-night" ? "rent" : $("#adminStatusInput").value,
+    status: $("#adminStatusInput").value,
     zone: $("#adminZoneInput").value.trim() || "Jarabacoa",
     price: Number($("#adminPriceInput").value) || 0,
     rentNight: Number($("#adminNightInput").value) || 0,
+    rentMonth: Number($("#adminMonthInput")?.value) || 0,
     beds: Number($("#adminBedsInput").value) || 0,
     baths: Number($("#adminBathsInput").value) || 0,
     area: normalizedType === "Terreno" ? lotArea : structureArea,
@@ -4379,8 +4503,15 @@ function getCompanyProfileAnswer(question) {
 
 function getBotAnswer(question) {
   const q = question.toLowerCase();
-  const rentals = state.properties.filter((property) => property.operations.includes("rent")).length;
-  const sales = state.properties.filter((property) => property.operations.includes("sale")).length;
+  const rentals = state.properties.filter(shouldShowReservation).length;
+  const sales = state.properties.filter(property => property.operations.includes("sale") && !["sold","reserved"].includes(property.status)).length;
+  const searching = /busco|buscar|quiero comprar|looking for|procuro|quero comprar/.test(q);
+  if (searching) {
+    const types = ["villa", "casa", "apartamento", "terreno", "finca"];
+    const type = types.find(item => q.includes(item));
+    const offers = state.properties.filter(property => !["sold","reserved"].includes(property.status) && (!type || property.type.toLowerCase() === type));
+    return offers.length ? offers.slice(0,3).map(property => getTitle(property) + " · " + property.zone + " · " + formatCurrency(primaryPrice(property,"all"))).join("\n") + "\n" + localized({es:"¿Buscas comprar o alquilar? Indica tu moneda y presupuesto.",en:"Buying or renting? Tell me your currency and budget.",pt:"Comprar ou alugar? Informe a moeda e o orçamento."}) : localized({es:"No encontré un inmueble disponible de ese tipo.",en:"No available property of that type found.",pt:"Não encontrei um imóvel disponível desse tipo."});
+  }
   const profileAnswer = getCompanyProfileAnswer(question);
 
   if (profileAnswer) return profileAnswer;
@@ -4469,27 +4600,19 @@ function showToast(message) {
   setTimeout(() => toast.classList.remove("show"), 3200);
 }
 
-function saveLead(lead) {
-  const leads = loadLeads();
-  const createdAt = new Date().toISOString();
-  leads.push(normalizeCrmLead({
-    ...lead,
-    id: `lead-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    stage: "new",
-    priority: "medium",
-    assigneeId: "",
-    notes: "",
-    followUpDate: "",
-    createdAt,
-    updatedAt: createdAt,
-  }));
-  saveLeads(leads);
+function validContactPhone(phone) {
+  const value = String(phone || "").trim();
+  const digits = value.replace(/\D/g, "");
+  return /^[+0-9(). -]+$/.test(value) && digits.length >= 7 && digits.length <= 15;
 }
 
 function saveMember(member) {
   const members = JSON.parse(localStorage.getItem(STORAGE.members) || "[]");
-  members.push({ ...member, createdAt: new Date().toISOString() });
-  localStorage.setItem(STORAGE.members, JSON.stringify(members));
+  const email = member.email.trim().toLowerCase();
+  const previous = members.find(item => item.email.toLowerCase() === email);
+  const next = members.filter(item => item.email.toLowerCase() !== email);
+  next.push({ ...previous, ...member, email, createdAt: previous?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() });
+  localStorage.setItem(STORAGE.members, JSON.stringify(next));
 }
 
 function legacyAppointmentStaffId(appointment) {
@@ -5101,6 +5224,10 @@ function handleAppointmentSubmit(form) {
     return;
   }
 
+  if (!$("#appointmentName").value.trim() || !validContactPhone($("#appointmentPhone").value)) {
+    validation.textContent = localized({es:"Comprueba el nombre y el teléfono.",en:"Check your name and phone.",pt:"Verifique seu nome e telefone."});
+    return;
+  }
   const formData = new FormData(form);
   const appointment = {
     id: window.crypto?.randomUUID?.() || `appointment-${Date.now()}`,
@@ -5417,7 +5544,6 @@ function setStaffProfileFieldsDisabled(disabled) {
   [
     "#staffNameInput",
     "#staffUsernameInput",
-    "#staffPasswordInput",
     "#staffRoleInput",
     "#staffCategoryInput",
     "#staffPhoneInput",
@@ -5425,7 +5551,6 @@ function setStaffProfileFieldsDisabled(disabled) {
     "#staffAvatarInput",
     "#staffAvatarFileInput",
     "#staffActiveInput",
-    "#toggleStaffPassword",
     "#staffAvatarUseFile",
     "#staffAvatarClear",
   ].forEach((selector) => {
@@ -5440,7 +5565,6 @@ function fillStaffAdminForm(member) {
   $("#staffIdInput").value = member.id;
   $("#staffNameInput").value = member.name;
   $("#staffUsernameInput").value = member.username;
-  $("#staffPasswordInput").value = member.password;
   $("#staffRoleInput").value = member.role;
   $("#staffCategoryInput").value = member.categoryId;
   $("#staffPhoneInput").value = formatStaffPhone(member.phone);
@@ -5453,7 +5577,6 @@ function fillStaffAdminForm(member) {
   $("#staffBlockedDatesInput").value = member.availability.blockedDates.join("\n");
   staffBlockedSlotsDraft = structuredClone(member.availability.blockedSlots);
   renderStaffWeeklySchedule(member);
-  setStaffPasswordVisibility(false);
   renderStaffAdminList(member.id);
 
   const agentOnly = !hasStaffPermission("manageStaff");
@@ -5468,10 +5591,9 @@ function newStaffDraft() {
     id: `staff-${Date.now()}`,
     name: "",
     username: "",
-    password: "demo123",
-    role: state.accessRoles[0]?.id || "advisor",
+    role: "advisor",
     categoryId: state.staffCategories[0]?.id || "commercial",
-    permissions: defaultStaffPermissions(state.accessRoles[0]?.id || "advisor"),
+    permissions: defaultStaffPermissions("advisor"),
     active: true,
     acceptsAppointments: false,
     availabilityConfigured: false,
@@ -5504,7 +5626,6 @@ function collectStaffFromForm(existing) {
     id: existing?.id || $("#staffIdInput").value || `staff-${Date.now()}`,
     name: fullName,
     username: generatedUsername || $("#staffUsernameInput").value.trim(),
-    password: $("#staffPasswordInput").value,
     role,
     categoryId: $("#staffCategoryInput").value,
     permissions: defaultStaffPermissions(role),
@@ -5580,6 +5701,7 @@ function normalizeCrmLead(lead, index = 0) {
     notes: repairMojibakeText(String(lead?.notes || "")).trim(),
     followUpDate: /^\d{4}-\d{2}-\d{2}$/.test(lead?.followUpDate || "") ? lead.followUpDate : "",
     source: String(lead?.source || "Formulario web"),
+    consentAt: lead?.consentAt || null,
     createdAt,
     updatedAt: lead?.updatedAt || createdAt,
   };
@@ -5616,10 +5738,10 @@ function crmAssigneeName(lead) {
 
 function crmFilteredLeads() {
   const query = $("#crmSearch")?.value.trim().toLocaleLowerCase("es") || "";
-  const assignee = $("#crmAssigneeFilter")?.value || "all";
+  const assignee = $("#crmAssigneeFilter")?.value ?? "all";
   const priority = $("#crmPriorityFilter")?.value || "all";
   return loadLeads().filter((lead) => {
-    const haystack = `${lead.name} ${lead.phone} ${lead.interest}`.toLocaleLowerCase("es");
+    const haystack = `${lead.name} ${lead.phone} ${lead.email} ${lead.interest}`.toLocaleLowerCase("es");
     return (!query || haystack.includes(query))
       && (assignee === "all" || lead.assigneeId === assignee)
       && (priority === "all" || lead.priority === priority);
@@ -5631,7 +5753,7 @@ function populateCrmStaffOptions() {
   const filter = $("#crmAssigneeFilter");
   const editor = $("#crmLeadAssignee");
   if (filter) {
-    const current = filter.value || "all";
+    const current = filter.value ?? "all";
     filter.innerHTML = `<option value="all">Todos</option><option value="">Sin asignar</option>${activeStaff
       .map((member) => `<option value="${escapeHtml(member.id)}">${escapeHtml(member.name)}</option>`)
       .join("")}`;
@@ -5698,6 +5820,7 @@ function openCrmEditor(lead) {
   $("#crmLeadId").value = isNew ? "" : draft.id;
   $("#crmLeadName").value = draft.name;
   $("#crmLeadPhone").value = draft.phone;
+  $("#crmLeadEmail").value = draft.email;
   $("#crmLeadInterest").value = draft.interest;
   $("#crmLeadStage").innerHTML = CRM_STAGES.map((stage) => `<option value="${stage.id}">${stage.label}</option>`).join("");
   $("#crmLeadStage").value = draft.stage;
@@ -5721,6 +5844,7 @@ function collectCrmLead(existing) {
     id: existing?.id || `lead-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     name: $("#crmLeadName").value,
     phone: $("#crmLeadPhone").value,
+    email: $("#crmLeadEmail").value,
     interest: $("#crmLeadInterest").value,
     stage: $("#crmLeadStage").value,
     assigneeId: $("#crmLeadAssignee").value,
@@ -5823,6 +5947,11 @@ function updateAppointmentStatus(id, status) {
   const appointments = loadAppointments();
   const appointment = appointments.find((item) => item.id === id && appointmentVisibleToSession(item));
   if (!appointment) return;
+  if (ACTIVE_APPOINTMENT_STATUSES.includes(status) && appointments.some(other => other.id !== id && other.staffId === appointment.staffId && other.date === appointment.date && ACTIVE_APPOINTMENT_STATUSES.includes(other.status) && appointmentRangesOverlap(appointment.time, appointment.duration, other.time, timeFromMinutes(minutesFromTime(other.time) + other.duration)))) {
+    showToast(text("appointmentConflictError"));
+    renderAppointmentAdmin();
+    return;
+  }
   appointment.status = status;
   saveAppointments(appointments);
   renderAppointmentAdmin();
@@ -5884,6 +6013,10 @@ function applyAdminPermissions() {
   const current = currentStaffMember();
   if (!current) return;
   $("#propertyAdminArea").hidden = !hasStaffPermission("manageProperties");
+  for (const id of ["exportSiteData","importSiteDataTrigger"]) {
+    const button = $("#" + id);
+    if (button) button.hidden = !hasStaffPermission("manageStaff");
+  }
   $("#resetDemo").hidden = !hasStaffPermission("manageProperties");
   $("#staffAdminSection").hidden = true;
   const crmSection = $("#crmAdminSection");
@@ -5895,14 +6028,17 @@ function applyAdminPermissions() {
 }
 
 function getAdminImages() {
-  return $("#adminImagesInput")
-    .value.split(",")
-    .map((image) => image.trim())
-    .filter(Boolean);
+  const value = $("#adminImagesInput").value;
+  try {
+    const images = JSON.parse(value);
+    return Array.isArray(images) ? images : [];
+  } catch {
+    return value.split(/,\s+/).map(image => image.trim()).filter(Boolean);
+  }
 }
 
 function setAdminImages(images) {
-  $("#adminImagesInput").value = [...new Set(images.filter(Boolean))].join(", ");
+  $("#adminImagesInput").value = JSON.stringify([...new Set(images.filter(Boolean))]);
   renderAdminImageList();
 }
 
@@ -6016,7 +6152,10 @@ function bindEvents() {
 
   $$("[data-currency-option]").forEach((option) =>
     option.addEventListener("click", () => {
-      state.currency = CURRENCIES.includes(option.dataset.currencyOption) ? option.dataset.currencyOption : "USD";
+      const nextCurrency = CURRENCIES.includes(option.dataset.currencyOption) ? option.dataset.currencyOption : "USD";
+      const ratio = CURRENCY_RATES[nextCurrency] / CURRENCY_RATES[state.currency];
+      $$("input[data-format-number]").forEach(input => { if (input.value.trim()) input.value = String(Math.round(parseNumericInput(input.value) * ratio * 100) / 100); });
+      state.currency = nextCurrency;
       localStorage.setItem(STORAGE.currency, state.currency);
       closeHeaderMenus();
       refreshPriceViews();
@@ -6145,6 +6284,7 @@ function bindEvents() {
 
   $("#clearFilters").addEventListener("click", () => {
     $("#propertyFilters").reset();
+    setupSurfaceSelects();
     state.showFavorites = false;
     updateFavoriteCount();
     renderProperties();
@@ -6282,28 +6422,68 @@ function bindEvents() {
     });
   });
 
-  $("#leadForm").addEventListener("submit", (event) => {
+  $("#leadForm").addEventListener("submit", async (event) => {
     event.preventDefault();
-    saveLead({
-      name: $("#leadName").value.trim(),
-      phone: $("#leadPhone").value.trim(),
-      email: $("#leadEmail").value.trim(),
-      interest: $("#leadInterest").value,
-      message: $("#leadMessage").value.trim(),
-    });
+    if (!validContactPhone($("#leadPhone").value) || !$("#leadName").value.trim() || !$("#leadConsent").checked) {
+      showToast(localized({es:"Introduce un nombre y teléfono válidos.",en:"Enter a valid name and phone number.",pt:"Insira nome e telefone válidos."}));
+      return;
+    }
+    if (!window.meirahSupabase) {
+      showToast(localized({es:"No se pudo conectar con el servicio. Prueba de nuevo o contáctanos por WhatsApp.",en:"The service could not be reached. Try again or contact us on WhatsApp.",pt:"Não foi possível conectar ao serviço. Tente novamente ou fale conosco pelo WhatsApp."}));
+      return;
+    }
+    const phone = $("#leadPhone").value.trim();
+    const name = $("#leadName").value.trim();
+    const email = $("#leadEmail").value.trim();
+    const interest = $("#leadInterest").selectedOptions[0]?.textContent || "";
+    const message = $("#leadMessage").value.trim();
+    const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
+    try {
+      const { error } = await window.meirahSupabase.functions.invoke("submit-lead", {
+        body: {
+          submissionId: window.crypto?.randomUUID?.(),
+          consent: $("#leadConsent").checked,
+          name,
+          phone,
+          email,
+          interest,
+          message,
+          website: $("#leadWebsite")?.value || "",
+        },
+      });
+      if (error) throw error;
+    } catch (error) {
+      console.error("Lead submission failed", error);
+      showToast(localized({es:"No pudimos guardar tu solicitud. Intenta otra vez o contáctanos por WhatsApp.",en:"We could not save your request. Try again or contact us on WhatsApp.",pt:"Não foi possível salvar sua solicitação. Tente novamente ou fale conosco pelo WhatsApp."}));
+      if (submitButton) submitButton.disabled = false;
+      return;
+    }
+    const link = $("#leadWhatsApp");
+    if (link) {
+      const summary = [localized({es:"Hola Meirah Group, tengo una consulta.",en:"Hello Meirah Group, I have an inquiry.",pt:"Olá Meirah Group, tenho uma consulta."}), name, phone, email, interest, message].filter(Boolean).join("\n");
+      link.href = "https://wa.me/" + BUSINESS_WHATSAPP + "?text=" + encodeURIComponent(summary);
+      link.hidden = false;
+    }
     event.currentTarget.reset();
-    if (currentStaffMember()) renderCrmBoard();
+    if (submitButton) submitButton.disabled = false;
+    setupSurfaceSelects();
+    if (currentStaffMember() && detectPageMode() === "admin") renderCrmBoard();
     showToast(
       localized({
-        es: "Solicitud guardada. Te contactaremos pronto.",
-        en: "Request saved. We will contact you soon.",
-        pt: "Solicitação salva. Entraremos em contato em breve.",
+        es: "Solicitud guardada. Para contactar al equipo ahora, utiliza WhatsApp.",
+        en: "Request saved. Contact the team now via WhatsApp.",
+        pt: "Solicitação salva. Fale com a equipe agora pelo WhatsApp.",
       })
     );
   });
 
   $("#memberLoginForm").addEventListener("submit", (event) => {
     event.preventDefault();
+    if (!$("#notifyProperties").checked && !$("#notifyBlogs").checked && !$("#notifyUpdates").checked) {
+      showToast(localized({es:"Selecciona al menos una categoría.",en:"Select at least one category.",pt:"Selecione pelo menos uma categoria."}));
+      return;
+    }
     saveMember({
       email: $("#memberEmail").value.trim(),
       role: $("#memberRole").value,
@@ -6314,9 +6494,9 @@ function bindEvents() {
     event.currentTarget.reset();
     showToast(
       localized({
-        es: "Acceso guardado. Recibirás nuevas propiedades y noticias.",
-        en: "Access saved. You will receive new properties and news.",
-        pt: "Acesso salvo. Você receberá novos imóveis e notícias.",
+        es: "Preferencias guardadas en este dispositivo. Las alertas aún no están activas.",
+        en: "Preferences saved on this device. Alerts are not active yet.",
+        pt: "Preferências salvas neste dispositivo. Os alertas ainda não estão ativos.",
       })
     );
   });
@@ -6345,30 +6525,98 @@ function bindEvents() {
 
   window.addEventListener("popstate", handlePropertyRoute);
 
-  $("#staffLoginForm").addEventListener("submit", (event) => {
+  $("#staffLoginForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     const profileName = $("#staffLoginUsername").value.trim().replace(/\s+/g, " ");
     const password = $("#staffLoginPassword").value;
     const member = state.staff.find(
-      (item) => item.active && item.name.localeCompare(profileName, "es", { sensitivity: "accent" }) === 0 && item.password === password
+      (item) => item.active && item.name.localeCompare(profileName, "es", { sensitivity: "accent" }) === 0
     );
-    if (!member) {
+    const client = window.meirahSupabase;
+    if (!member?.email || !client) {
+      $("#staffLoginError").textContent = localized({
+        es: "No se pudo validar la cuenta. Comprueba tu nombre o vuelve a intentarlo.",
+        en: "The account could not be validated. Check your name or try again.",
+        pt: "Não foi possível validar a conta. Confira seu nome ou tente novamente.",
+      });
+      return;
+    }
+    const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
+    $("#staffLoginError").textContent = "";
+    try {
+      const { data, error } = await client.auth.signInWithPassword({ email: member.email, password });
+      if (error || !data?.user?.id) throw new Error("Sign-in failed");
+      const { data: profile, error: profileError } = await client
+        .from("staff_profiles")
+        .select("id,full_name,email,role,category_id,permissions,active")
+        .eq("id", data.user.id)
+        .maybeSingle();
+      if (profileError || !profile?.active) {
+        await client.auth.signOut({ scope: "local" });
+        $("#staffLoginError").textContent = localized({
+          es: "La cuenta existe, pero un administrador todavía no ha habilitado su perfil interno.",
+          en: "The account exists, but an administrator has not enabled its staff profile yet.",
+          pt: "A conta existe, mas um administrador ainda não habilitou o perfil interno.",
+        });
+        return;
+      }
+      const { data: directory } = await client
+        .from("staff_directory")
+        .select("avatar_url,accepts_appointments,availability_configured,availability")
+        .eq("id", profile.id)
+        .maybeSingle();
+      const authenticatedMember = normalizeSupabaseStaff(profile, directory, member);
+      state.staff = [...state.staff.filter((item) => item.id !== authenticatedMember.id && item.email.toLowerCase() !== authenticatedMember.email.toLowerCase()), authenticatedMember];
+      completeStaffLogin(authenticatedMember);
+    } catch (error) {
+      console.error("Staff sign-in failed", error);
       $("#staffLoginError").textContent = localized({
         es: "Nombre completo o contraseña incorrectos. Usa el nombre tal como aparece en el perfil.",
         en: "Incorrect full name or password. Use the name exactly as shown in the profile.",
         pt: "Nome completo ou senha incorretos. Use o nome exatamente como aparece no perfil.",
       });
-      return;
+    } finally {
+      if (submitButton) submitButton.disabled = false;
     }
-    completeStaffLogin(member);
   });
 
-  $("#staffLogout").addEventListener("click", () => {
+  $("#staffLogout").addEventListener("click", async () => {
+    try { await window.meirahSupabase?.auth.signOut({ scope: "local" }); } catch {}
     saveStaffSession(null);
     $("#adminPanel").hidden = true;
     setupStaffLogin();
     if (detectPageMode() === "admin") openStaffLogin();
     showToast(localized({ es: "Sesión cerrada.", en: "Signed out.", pt: "Sessão encerrada." }));
+  });
+
+  $("#staffPasswordSetupForm")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const password = $("#staffNewPassword").value;
+    const confirmation = $("#staffConfirmPassword").value;
+    const status = $("#staffPasswordSetupStatus");
+    if (password.length < 12) {
+      status.textContent = "La contraseña debe tener al menos 12 caracteres.";
+      return;
+    }
+    if (password !== confirmation) {
+      status.textContent = "Las contraseñas no coinciden.";
+      return;
+    }
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    if (button) button.disabled = true;
+    status.textContent = "Actualizando contraseña…";
+    try {
+      const { error } = await window.meirahSupabase.auth.updateUser({ password });
+      if (error) throw error;
+      event.currentTarget.reset();
+      status.textContent = "Contraseña actualizada correctamente.";
+    } catch (error) {
+      console.error("Staff password update failed", error);
+      status.textContent = "No se pudo actualizar. Vuelve a iniciar sesión e inténtalo otra vez.";
+    } finally {
+      if (button) button.disabled = false;
+    }
   });
 
   $("#accessRoleSelect")?.addEventListener("change", (event) => renderAccessManagement(event.target.value));
@@ -6415,6 +6663,7 @@ function bindEvents() {
     setupStaffAdmin($("#staffIdInput").value);
     setupAppointmentAdmin();
     setupCompanyProfileAdmin();
+    setupCrmAdmin();
     showToast("Rol guardado. Los accesos del equipo ya están actualizados.");
   });
 
@@ -6459,10 +6708,6 @@ function bindEvents() {
     if (!hasStaffPermission("manageStaff")) return;
     fillStaffAdminForm(newStaffDraft());
     $("#staffNameInput").focus();
-  });
-
-  $("#toggleStaffPassword").addEventListener("click", () => {
-    setStaffPasswordVisibility($("#staffPasswordInput").type === "password");
   });
 
   $("#staffPhoneInput").addEventListener("input", (event) => {
@@ -6562,6 +6807,10 @@ function bindEvents() {
       return;
     }
     if (!window.confirm(localized({ es: "¿Eliminar este usuario?", en: "Delete this user?", pt: "Excluir este usuário?" }))) return;
+    if (loadAppointments().some(appointment => appointment.staffId === id)) {
+      showToast(localized({es:"Este perfil tiene citas registradas. Desactívalo para conservar su historial.",en:"This profile has appointments. Deactivate it to preserve history.",pt:"Este perfil tem reuniões. Desative-o para preservar o histórico."}));
+      return;
+    }
     state.staff = state.staff.filter((member) => member.id !== id);
     saveStaff();
     renderStaffSelector();
@@ -6749,17 +6998,17 @@ function bindEvents() {
   });
 
   $("#exportSiteData")?.addEventListener("click", () => {
-    if (!hasStaffPermission("manageProperties")) return;
+    if (!hasStaffPermission("manageStaff")) return;
     downloadLocalBackup();
   });
 
   $("#importSiteDataTrigger")?.addEventListener("click", () => {
-    if (!hasStaffPermission("manageProperties")) return;
+    if (!hasStaffPermission("manageStaff")) return;
     $("#importSiteData")?.click();
   });
 
   $("#importSiteData")?.addEventListener("change", (event) => {
-    if (!hasStaffPermission("manageProperties")) return;
+    if (!hasStaffPermission("manageStaff")) return;
     restoreLocalBackup(event.target.files?.[0]);
     event.target.value = "";
   });
@@ -6848,7 +7097,8 @@ function refreshAfterDataChange(selectedId) {
   updateFavoriteCount();
 }
 
-function init() {
+async function init() {
+  await restoreSupabaseStaffSession();
   applyPageMode();
   reorderPrimarySections();
   applyTheme();
@@ -6861,7 +7111,10 @@ function init() {
   bindEvents();
   updateFavoriteCount();
   renderProperties();
+  void hydratePublishedInventory();
   renderReservationPreview();
+  const initialCurrencyRate = CURRENCY_RATES[state.currency];
+  $$("input[data-format-number]").forEach(input => { if (input.value.trim()) input.value = String(Math.round(parseNumericInput(input.value) * initialCurrencyRate * 100) / 100); });
   renderFinanceCalculators();
   setupFormattedNumericInputs();
   renderAutopaySchedule(
@@ -6879,7 +7132,10 @@ function init() {
       openStaffLogin();
     }
   }
+  const requestedCalculator = new URLSearchParams(window.location.search).get("tool");
+  if (["mortgage","refinance","affordability","rentbuy"].includes(requestedCalculator)) activateCalculator(requestedCalculator);
   handlePropertyRoute();
 }
 
 document.addEventListener("DOMContentLoaded", init);
+
