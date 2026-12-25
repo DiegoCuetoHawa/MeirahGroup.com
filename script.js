@@ -2392,7 +2392,7 @@ async function persistAdminPropertyToSupabase(property) {
   if(previous.error)throw previous.error;
   const uploaded=[];
   try {
-    const mediaRows=[];
+    const mediaRows=[],persistedSources=[];
     for(const [sortOrder,source] of getAdminImages().entries()){
       const file=adminPendingMediaFiles.get(source);let storagePath,sourceUrl=null;
       if(file){
@@ -2406,6 +2406,7 @@ async function persistAdminPropertyToSupabase(property) {
         else {sourceUrl=source;storagePath=`external/${crypto.randomUUID()}`;}
       }
       mediaRows.push({property_id:propertyId,storage_path:storagePath,source_url:sourceUrl,media_type:file?.type.startsWith("video/")||isVideoSource(source)?"video":"image",sort_order:sortOrder,alt_text:property.title,is_cover:sortOrder===0});
+      persistedSources.push(sourceUrl || client.storage.from("property-media").getPublicUrl(storagePath).data.publicUrl);
     }
     const row={id:propertyId,code:property.code,slug:property.slug,title:property.title,title_en:property.titleEn||property.title,description:property.description||"",description_en:property.descriptionEn||property.description||"",zone:property.zone,property_type:property.type,beds:Number(property.beds)||0,baths:Number(property.baths)||0,built_area:property.type==="Terreno"?null:Number(property.area)||null,land_area:Number(property.lot)||null,latitude:Number(property.lat)||null,longitude:Number(property.lng)||null,published:property.published===true,updated_at:new Date().toISOString()};
     const saved=await client.from("properties").upsert(row).select("id").single();if(saved.error)throw saved.error;
@@ -2420,7 +2421,7 @@ async function persistAdminPropertyToSupabase(property) {
     if(mediaRows.length){const inserted=await client.from("property_media").insert(mediaRows);if(inserted.error)throw inserted.error;}
     const oldPaths=(previous.data||[]).map(x=>x.storage_path).filter(x=>x&&!x.startsWith("external/"));
     if(oldPaths.length){const cleanup=await client.storage.from("property-media").remove(oldPaths);if(cleanup.error)console.warn("Old media cleanup failed",cleanup.error);}
-    adminPendingMediaFiles.clear();return {...property,id:propertyId};
+    adminPendingMediaFiles.clear();return {...property,id:propertyId,images:persistedSources};
   } catch(error){if(uploaded.length)await client.storage.from("property-media").remove(uploaded);throw error;}
 }
 
@@ -7055,7 +7056,7 @@ function bindEvents() {
     $("#adminTitleInput").focus();
   });
 
-  $("#deleteProperty").addEventListener("click", () => {
+  $("#deleteProperty").addEventListener("click", async () => {
     if (!hasStaffPermission("manageProperties")) return;
     const id = $("#adminPropertySelect").value;
     if (!id) return;
