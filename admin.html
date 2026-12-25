@@ -1059,6 +1059,10 @@
                 <option value="sold">Vendido</option>
               </select>
             </label>
+            <label class="admin-publish-toggle">
+              <input id="adminPublishedInput" type="checkbox" />
+              <span>Publicar en el sitio al guardar</span>
+            </label>
             <div class="two-col">
               <label>
                 <span data-i18n="adminPrice">Precio venta</span>
@@ -1095,7 +1099,7 @@
             <div class="admin-upload-field">
               <span data-i18n="adminImages">Imágenes de la propiedad</span>
               <div class="admin-upload-box">
-                <input id="adminImageFileInput" type="file" accept="image/*,video/mp4,video/webm,video/ogg,video/quicktime,video/x-m4v,video/*" multiple hidden />
+                <input id="adminImageFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm" multiple hidden />
                 <button class="button button-light" id="adminUploadLocal" type="button">
                   <i data-lucide="upload"></i>
                   <span data-i18n="adminUploadLocal">Cargar</span>

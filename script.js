@@ -1,3 +1,5 @@
+const adminPendingMediaFiles=new Map();
+
 const STORAGE = {
   properties: "meirahgroup.properties",
   propertyCodeCounter: "meirahgroup.propertyCodeCounter",
@@ -2326,7 +2328,7 @@ async function hydratePublishedInventory() {
         .sort((a, b) => Number(a.sort_order) - Number(b.sort_order))
         .map((item) => ({
           type: item.media_type,
-          src: client.storage.from("property-media").getPublicUrl(item.storage_path).data.publicUrl,
+          src: item.source_url || client.storage.from("property-media").getPublicUrl(item.storage_path).data.publicUrl,
           alt: item.alt_text || row.title,
           isCover: item.is_cover,
         }));
@@ -2368,9 +2370,72 @@ async function hydratePublishedInventory() {
   }
 }
 
+async function hydrateAdminInventory() {
+  const client=window.meirahSupabase;
+  if(!client||detectPageMode()!=="admin")return;
+  const {data,error}=await client.from("properties").select("*,property_offers(*),property_media(*)").order("created_at",{ascending:false});
+  if(error)throw error;
+  state.properties=normalizeProperties((data||[]).map(row=>{
+    const offers=row.property_offers||[], sale=offers.find(x=>x.operation==="sale"), monthly=offers.find(x=>x.operation==="rent_month"), nightly=offers.find(x=>x.operation==="rent_night");
+    const media=[...(row.property_media||[])].sort((a,b)=>Number(a.sort_order)-Number(b.sort_order)).map(x=>x.source_url||client.storage.from("property-media").getPublicUrl(x.storage_path).data.publicUrl);
+    const primary=sale||monthly||nightly;
+    return {id:row.id,code:row.code,slug:row.slug,title:row.title,titleEn:row.title_en,description:row.description,descriptionEn:row.description_en,zone:row.zone,type:row.property_type,beds:row.beds||0,baths:Number(row.baths||0),area:Number(row.built_area||row.land_area||0),lot:Number(row.land_area||0),lat:row.latitude,lng:row.longitude,featured:false,operations:[sale?"sale":"",monthly||nightly?"rent":""].filter(Boolean),status:primary?.status==="reserved"?"reserved":primary?.status==="closed"?"sold":sale?"sale":"rent",price:Number(sale?.amount||monthly?.amount||0),rentMonth:Number(monthly?.amount||0),rentNight:Number(nightly?.amount||0),currency:primary?.currency||"USD",images:media,published:row.published===true,nightOnly:Boolean(nightly&&!monthly)};
+  }));
+  populateZoneOptions();renderProperties();renderReservationPreview();setupAdmin();
+}
+
+async function persistAdminPropertyToSupabase(property) {
+  const client=window.meirahSupabase;if(!client)throw new Error("Supabase no está conectado.");
+  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const propertyId=uuid.test(property.id)?property.id:crypto.randomUUID();
+  const previous=await client.from("property_media").select("storage_path,source_url").eq("property_id",propertyId);
+  if(previous.error)throw previous.error;
+  const uploaded=[];
+  try {
+    const mediaRows=[],persistedSources=[];
+    for(const [sortOrder,source] of getAdminImages().entries()){
+      const file=adminPendingMediaFiles.get(source);let storagePath,sourceUrl=null;
+      if(file){
+        const suffix=String(file.name||"media").split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"")||"bin";
+        storagePath=`${propertyId}/${crypto.randomUUID()}.${suffix}`;
+        const result=await client.storage.from("property-media").upload(storagePath,file,{cacheControl:"31536000",contentType:file.type,upsert:false});
+        if(result.error)throw result.error;uploaded.push(storagePath);
+      } else {
+        const marker="/storage/v1/object/public/property-media/",at=source.indexOf(marker);
+        if(at>=0)storagePath=decodeURIComponent(source.slice(at+marker.length).split("?")[0]);
+        else {sourceUrl=source;storagePath=`external/${crypto.randomUUID()}`;}
+      }
+      mediaRows.push({property_id:propertyId,storage_path:storagePath,source_url:sourceUrl,media_type:file?.type.startsWith("video/")||isVideoSource(source)?"video":"image",sort_order:sortOrder,alt_text:property.title,is_cover:sortOrder===0});
+      persistedSources.push(sourceUrl || client.storage.from("property-media").getPublicUrl(storagePath).data.publicUrl);
+    }
+    const row={id:propertyId,code:property.code,slug:property.slug,title:property.title,title_en:property.titleEn||property.title,description:property.description||"",description_en:property.descriptionEn||property.description||"",zone:property.zone,property_type:property.type,beds:Number(property.beds)||0,baths:Number(property.baths)||0,built_area:property.type==="Terreno"?null:Number(property.area)||null,land_area:Number(property.lot)||null,latitude:Number(property.lat)||null,longitude:Number(property.lng)||null,published:property.published===true,updated_at:new Date().toISOString()};
+    const saved=await client.from("properties").upsert(row).select("id").single();if(saved.error)throw saved.error;
+    const status=property.status==="reserved"?"reserved":property.status==="sold"?"closed":"available",offers=[];
+    if(property.operations.includes("sale")&&Number(property.price)>0)offers.push({property_id:propertyId,operation:"sale",currency:property.currency||"USD",amount:Number(property.price),status});
+    if(property.operations.includes("rent")&&Number(property.rentMonth)>0&&!property.nightOnly)offers.push({property_id:propertyId,operation:"rent_month",currency:property.currency||"USD",amount:Number(property.rentMonth),status});
+    if(property.operations.includes("rent")&&Number(property.rentNight)>0)offers.push({property_id:propertyId,operation:"rent_night",currency:property.currency||"USD",amount:Number(property.rentNight),status});
+    if(property.published&&!offers.length)throw new Error("Agrega un precio válido antes de publicar.");
+    const oldOffers=await client.from("property_offers").delete().eq("property_id",propertyId);if(oldOffers.error)throw oldOffers.error;
+    if(offers.length){const inserted=await client.from("property_offers").insert(offers);if(inserted.error)throw inserted.error;}
+    const oldMedia=await client.from("property_media").delete().eq("property_id",propertyId);if(oldMedia.error)throw oldMedia.error;
+    if(mediaRows.length){const inserted=await client.from("property_media").insert(mediaRows);if(inserted.error)throw inserted.error;}
+    const oldPaths=(previous.data||[]).map(x=>x.storage_path).filter(x=>x&&!x.startsWith("external/"));
+    if(oldPaths.length){const cleanup=await client.storage.from("property-media").remove(oldPaths);if(cleanup.error)console.warn("Old media cleanup failed",cleanup.error);}
+    adminPendingMediaFiles.clear();return {...property,id:propertyId,images:persistedSources};
+  } catch(error){if(uploaded.length)await client.storage.from("property-media").remove(uploaded);throw error;}
+}
+
+async function deleteAdminPropertyFromSupabase(propertyId) {
+  const client=window.meirahSupabase,media=await client.from("property_media").select("storage_path").eq("property_id",propertyId);
+  if(media.error)throw media.error;
+  const deleted=await client.from("properties").delete().eq("id",propertyId);if(deleted.error)throw deleted.error;
+  const paths=(media.data||[]).map(x=>x.storage_path).filter(x=>x&&!x.startsWith("external/"));
+  if(paths.length)await client.storage.from("property-media").remove(paths);
+}
+
 function saveProperties() {
-  state.properties = normalizeProperties(state.properties);
-  localStorage.setItem(STORAGE.properties, JSON.stringify(state.properties));
+  state.properties=normalizeProperties(state.properties);
+  localStorage.setItem(STORAGE.properties,JSON.stringify(state.properties));
 }
 
 function saveFavorites() {
@@ -4372,6 +4437,7 @@ function fillAdminForm(property) {
   $("#adminTypeInput").value = property.type;
   $("#adminOperationInput").value = property.nightOnly ? "rent-night" : property.operations.join(",");
   $("#adminStatusInput").value = property.status;
+  $("#adminPublishedInput").checked = property.published === true;
   $("#adminPriceInput").value = property.price || "";
   $("#adminNightInput").value = property.rentNight || "";
   if ($("#adminMonthInput")) $("#adminMonthInput").value = property.rentMonth || "";
@@ -4396,7 +4462,8 @@ function collectAdminProperty(existing) {
   const structureArea = Number($("#adminAreaInput").value) || 0;
   const lotArea = Number($("#adminLotInput").value) || 0;
   return {
-    id: existing?.id || `property-${code}-${Date.now()}`,
+    id: existing?.id || (window.meirahSupabase ? crypto.randomUUID() : `property-${code}-${Date.now()}`),
+    published: $("#adminPublishedInput").checked,
     code,
     slug: existing?.slug || createPropertySlug(title, code),
     title,
@@ -5999,10 +6066,11 @@ function closeStaffLogin() {
   $("#staffLoginError").textContent = "";
 }
 
-function completeStaffLogin(member) {
+async function completeStaffLogin(member) {
   saveStaffSession(member);
   closeStaffLogin();
   $("#adminPanel").hidden = false;
+  if(hasStaffPermission("manageProperties")&&window.meirahSupabase){try{await hydrateAdminInventory();}catch(error){console.error("Admin inventory load failed",error);showToast("No se pudo cargar el inventario remoto.");}}
   setupAdmin();
   $("#adminPanel").scrollIntoView({ behavior: "smooth" });
   showToast(
@@ -6946,23 +7014,14 @@ function bindEvents() {
     $("#adminImageFileInput").click();
   });
 
-  $("#adminImageFileInput").addEventListener("change", async (event) => {
+  $("#adminImageFileInput").addEventListener("change", (event) => {
     if (!hasStaffPermission("manageProperties")) return;
-    const files = [...event.target.files].filter((file) => file.type.startsWith("image/") || file.type.startsWith("video/"));
-    if (!files.length) return;
-    const images = await Promise.all(
-      files.map(
-        (file) =>
-          new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
-          })
-      )
-    );
-    addAdminImages(images);
-    event.target.value = "";
+    const files=[...event.target.files].filter(file=>file.type.startsWith("image/")||file.type.startsWith("video/"));
+    const allowed=new Set(["image/jpeg","image/png","image/webp","image/avif","video/mp4","video/webm"]);
+    const accepted=files.filter(file=>allowed.has(file.type)&&file.size<=50*1024*1024);
+    if(accepted.length!==files.length)showToast("Solo JPG, PNG, WebP, AVIF, MP4 o WebM de hasta 50 MB.");
+    addAdminImages(accepted.map(file=>{const url=URL.createObjectURL(file);adminPendingMediaFiles.set(url,file);return url;}));
+    event.target.value="";
   });
 
   $("#adminUploadDrive").addEventListener("click", () => {
@@ -6997,21 +7056,21 @@ function bindEvents() {
     $("#adminTitleInput").focus();
   });
 
-  $("#deleteProperty").addEventListener("click", () => {
+  $("#deleteProperty").addEventListener("click", async () => {
     if (!hasStaffPermission("manageProperties")) return;
     const id = $("#adminPropertySelect").value;
     if (!id) return;
     const ok = window.confirm(localized({ es: "¿Eliminar esta propiedad?", en: "Delete this property?", pt: "Remover este imóvel?" }));
     if (!ok) return;
-    state.properties = state.properties.filter((property) => property.id !== id);
-    state.favorites.delete(id);
-    saveProperties();
-    saveFavorites();
-    refreshAfterDataChange();
-    showToast(localized({ es: "Propiedad eliminada.", en: "Property deleted.", pt: "Imóvel removido." }));
+    try {
+      if(window.meirahSupabase&&currentStaffMember())await deleteAdminPropertyFromSupabase(id);
+      state.properties=state.properties.filter(property=>property.id!==id);state.favorites.delete(id);
+      if(!window.meirahSupabase)saveProperties();saveFavorites();refreshAfterDataChange();
+      showToast(localized({es:"Propiedad eliminada.",en:"Property deleted.",pt:"Imóvel removido."}));
+    } catch(error) { console.error("Supabase property delete failed",error); showToast(`No se pudo eliminar: ${error.message||"revisa la conexión"}`); }
   });
 
-  $("#adminForm").addEventListener("submit", (event) => {
+  $("#adminForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!hasStaffPermission("manageProperties")) return;
     const selectedId = $("#adminPropertySelect").value;
@@ -7022,9 +7081,15 @@ function bindEvents() {
     } else {
       state.properties.unshift(property);
     }
-    saveProperties();
-    refreshAfterDataChange(property.id);
-    showToast(localized({ es: "Propiedad guardada.", en: "Property saved.", pt: "Imóvel salvo." }));
+    try {
+      if(window.meirahSupabase&&currentStaffMember()){
+        const saved=await persistAdminPropertyToSupabase(property);
+        state.properties=state.properties.map(item=>item.id===property.id?saved:item);
+        if(!existing)state.properties.unshift(saved);
+      } else saveProperties();
+      refreshAfterDataChange(existing?property.id:state.properties[0]?.id);
+      showToast(localized({es:"Propiedad y galería guardadas en Supabase.",en:"Property and gallery saved to Supabase.",pt:"Imóvel e galeria salvos no Supabase."}));
+    } catch(error) { console.error("Supabase property save failed",error); showToast(`No se pudo guardar: ${error.message||"revisa la conexión"}`); }
   });
 
   $("#resetDemo").addEventListener("click", () => {
@@ -7139,6 +7204,7 @@ function refreshAfterDataChange(selectedId) {
 
 async function init() {
   await restoreSupabaseStaffSession();
+  if(document.body.dataset.pageMode==="admin"&&currentStaffMember()&&hasStaffPermission("manageProperties")){try{await hydrateAdminInventory();}catch(error){console.error("Admin inventory load failed",error);}}
   applyPageMode();
   reorderPrimarySections();
   applyTheme();
