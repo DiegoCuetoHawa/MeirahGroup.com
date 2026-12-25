@@ -2104,13 +2104,28 @@ async function restoreSupabaseStaffSession() {
       sessionStorage.removeItem(STORAGE.session);
       return;
     }
+    let authenticatedProfile = profile;
+    const authenticatedEmail = String(session.user.email || "").trim().toLowerCase();
+    if (authenticatedEmail && authenticatedEmail !== String(profile.email || "").trim().toLowerCase()) {
+      const { data: updatedProfile, error: profileUpdateError } = await client
+        .from("staff_profiles")
+        .update({ email: authenticatedEmail })
+        .eq("id", profile.id)
+        .select("id,full_name,email,role,category_id,permissions,active")
+        .maybeSingle();
+      if (profileUpdateError || !updatedProfile) {
+        console.error("Staff profile email sync failed", profileUpdateError);
+      } else {
+        authenticatedProfile = updatedProfile;
+      }
+    }
     const fallback = state.staff.find((item) => item.email.toLowerCase() === String(profile.email).toLowerCase()) || {};
     const { data: directory } = await client
       .from("staff_directory")
       .select("avatar_url,accepts_appointments,availability_configured,availability")
-      .eq("id", profile.id)
+      .eq("id", authenticatedProfile.id)
       .maybeSingle();
-    const member = normalizeSupabaseStaff(profile, directory, fallback);
+    const member = normalizeSupabaseStaff(authenticatedProfile, directory, fallback);
     state.staff = [...state.staff.filter((item) => item.id !== member.id && item.email.toLowerCase() !== member.email.toLowerCase()), member];
     state.session = { staffId: member.id, createdAt: new Date().toISOString() };
     sessionStorage.setItem(STORAGE.session, JSON.stringify(state.session));
@@ -6614,6 +6629,31 @@ function bindEvents() {
     } catch (error) {
       console.error("Staff password update failed", error);
       status.textContent = "No se pudo actualizar. Vuelve a iniciar sesión e inténtalo otra vez.";
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+
+  $("#staffEmailChangeForm")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const client = window.meirahSupabase;
+    const email = $("#staffNewEmail").value.trim().toLowerCase();
+    const status = $("#staffEmailChangeStatus");
+    if (!client || !email) return;
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    if (button) button.disabled = true;
+    status.textContent = "Enviando verificación…";
+    try {
+      const { error } = await client.auth.updateUser(
+        { email },
+        { emailRedirectTo: `${window.location.origin}/admin.html` }
+      );
+      if (error) throw error;
+      event.currentTarget.reset();
+      status.textContent = "Solicitud enviada. Confirma el cambio desde el nuevo correo para actualizar el perfil.";
+    } catch (error) {
+      console.error("Staff email change request failed", error);
+      status.textContent = "No se pudo enviar la verificación. Revisa el correo y vuelve a intentarlo.";
     } finally {
       if (button) button.disabled = false;
     }
