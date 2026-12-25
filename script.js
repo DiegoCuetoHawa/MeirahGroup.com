@@ -6634,6 +6634,31 @@ function bindEvents() {
     }
   });
 
+  $("#staffEmailChangeForm")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const client = window.meirahSupabase;
+    const email = $("#staffNewEmail").value.trim().toLowerCase();
+    const status = $("#staffEmailChangeStatus");
+    if (!client || !email) return;
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    if (button) button.disabled = true;
+    status.textContent = "Enviando verificación…";
+    try {
+      const { error } = await client.auth.updateUser(
+        { email },
+        { emailRedirectTo: `${window.location.origin}/admin.html` }
+      );
+      if (error) throw error;
+      event.currentTarget.reset();
+      status.textContent = "Solicitud enviada. Confirma el cambio desde el nuevo correo para actualizar el perfil.";
+    } catch (error) {
+      console.error("Staff email change request failed", error);
+      status.textContent = "No se pudo enviar la verificación. Revisa el correo y vuelve a intentarlo.";
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+
   $("#accessRoleSelect")?.addEventListener("change", (event) => renderAccessManagement(event.target.value));
 
   $("#accessPermissionGrid")?.addEventListener("change", (event) => {
