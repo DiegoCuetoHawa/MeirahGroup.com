@@ -2286,6 +2286,7 @@ function normalizeProperties(list) {
       .filter(Boolean)
       .map((item) => item.src);
     const fallbackCoords = fallbackPropertyCoordinates(property, index);
+    const isRemoteRecord = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(property.id || ""));
     const normalized = {
       ...property,
       code,
@@ -2298,8 +2299,8 @@ function normalizeProperties(list) {
       descriptionEn: repairMojibakeText(property.descriptionEn),
       area: Number(property.area) || 0,
       lot: Number(property.lot) || 0,
-      lat: isValidCoordinate(property.lat) ? Number(property.lat) : fallbackCoords.lat,
-      lng: isValidCoordinate(property.lng) ? Number(property.lng) : fallbackCoords.lng,
+      lat: isValidCoordinate(property.lat) ? Number(property.lat) : isRemoteRecord ? null : fallbackCoords.lat,
+      lng: isValidCoordinate(property.lng) ? Number(property.lng) : isRemoteRecord ? null : fallbackCoords.lng,
       images: normalizedMedia.length ? normalizedMedia : [DEFAULT_IMAGE],
     };
     syncPropertyCodeCounter(codeNumber);
@@ -2346,6 +2347,9 @@ async function hydratePublishedInventory() {
         type: row.property_type,
         beds: row.beds,
         baths: row.baths,
+        maxGuests: row.max_guests,
+        parkingSpaces: row.parking_spaces,
+        amenities: Array.isArray(row.amenities) ? row.amenities : [],
         area: row.built_area,
         lot: row.land_area,
         lat: row.latitude,
@@ -2379,7 +2383,7 @@ async function hydrateAdminInventory() {
     const offers=row.property_offers||[], sale=offers.find(x=>x.operation==="sale"), monthly=offers.find(x=>x.operation==="rent_month"), nightly=offers.find(x=>x.operation==="rent_night");
     const media=[...(row.property_media||[])].sort((a,b)=>Number(a.sort_order)-Number(b.sort_order)).map(x=>x.source_url||client.storage.from("property-media").getPublicUrl(x.storage_path).data.publicUrl);
     const primary=sale||monthly||nightly;
-    return {id:row.id,code:row.code,slug:row.slug,title:row.title,titleEn:row.title_en,description:row.description,descriptionEn:row.description_en,zone:row.zone,type:row.property_type,beds:row.beds||0,baths:Number(row.baths||0),area:Number(row.built_area||row.land_area||0),lot:Number(row.land_area||0),lat:row.latitude,lng:row.longitude,featured:false,operations:[sale?"sale":"",monthly||nightly?"rent":""].filter(Boolean),status:primary?.status==="reserved"?"reserved":primary?.status==="closed"?"sold":sale?"sale":"rent",price:Number(sale?.amount||monthly?.amount||0),rentMonth:Number(monthly?.amount||0),rentNight:Number(nightly?.amount||0),currency:primary?.currency||"USD",images:media,published:row.published===true,nightOnly:Boolean(nightly&&!monthly)};
+    return {id:row.id,code:row.code,slug:row.slug,title:row.title,titleEn:row.title_en,description:row.description,descriptionEn:row.description_en,zone:row.zone,type:row.property_type,beds:row.beds||0,baths:Number(row.baths||0),maxGuests:row.max_guests,parkingSpaces:row.parking_spaces,amenities:Array.isArray(row.amenities)?row.amenities:[],area:Number(row.built_area||row.land_area||0),lot:Number(row.land_area||0),lat:row.latitude,lng:row.longitude,featured:false,operations:[sale?"sale":"",monthly||nightly?"rent":""].filter(Boolean),status:primary?.status==="reserved"?"reserved":primary?.status==="closed"?"sold":sale?"sale":"rent",price:Number(sale?.amount||monthly?.amount||0),rentMonth:Number(monthly?.amount||0),rentNight:Number(nightly?.amount||0),currency:primary?.currency||"USD",images:media,published:row.published===true,nightOnly:Boolean(nightly&&!monthly)};
   }));
   populateZoneOptions();renderProperties();renderReservationPreview();setupAdmin();
 }
@@ -2408,7 +2412,7 @@ async function persistAdminPropertyToSupabase(property) {
       mediaRows.push({property_id:propertyId,storage_path:storagePath,source_url:sourceUrl,media_type:file?.type.startsWith("video/")||isVideoSource(source)?"video":"image",sort_order:sortOrder,alt_text:property.title,is_cover:sortOrder===0});
       persistedSources.push(sourceUrl || client.storage.from("property-media").getPublicUrl(storagePath).data.publicUrl);
     }
-    const row={id:propertyId,code:property.code,slug:property.slug,title:property.title,title_en:property.titleEn||property.title,description:property.description||"",description_en:property.descriptionEn||property.description||"",zone:property.zone,property_type:property.type,beds:Number(property.beds)||0,baths:Number(property.baths)||0,built_area:property.type==="Terreno"?null:Number(property.area)||null,land_area:Number(property.lot)||null,latitude:Number(property.lat)||null,longitude:Number(property.lng)||null,published:property.published===true,updated_at:new Date().toISOString()};
+    const row={id:propertyId,code:property.code,slug:property.slug,title:property.title,title_en:property.titleEn||property.title,description:property.description||"",description_en:property.descriptionEn||property.description||"",zone:property.zone,property_type:property.type,beds:Number(property.beds)||0,baths:Number(property.baths)||0,built_area:property.type==="Terreno"?null:Number(property.area)||null,land_area:Number(property.lot)||null,max_guests:Number(property.maxGuests)||null,parking_spaces:Number(property.parkingSpaces)||null,amenities:Array.isArray(property.amenities)?property.amenities:[],latitude:isValidCoordinate(property.lat)?Number(property.lat):null,longitude:isValidCoordinate(property.lng)?Number(property.lng):null,published:property.published===true,updated_at:new Date().toISOString()};
     const saved=await client.from("properties").upsert(row).select("id").single();if(saved.error)throw saved.error;
     const status=property.status==="reserved"?"reserved":property.status==="sold"?"closed":"available",offers=[];
     if(property.operations.includes("sale")&&Number(property.price)>0)offers.push({property_id:propertyId,operation:"sale",currency:property.currency||"USD",amount:Number(property.price),status});
@@ -4443,9 +4447,14 @@ function fillAdminForm(property) {
   if ($("#adminMonthInput")) $("#adminMonthInput").value = property.rentMonth || "";
   $("#adminBedsInput").value = property.beds;
   $("#adminBathsInput").value = property.baths;
+  $("#adminMaxGuestsInput").value = property.maxGuests || "";
+  $("#adminParkingSpacesInput").value = property.parkingSpaces || "";
+  $("#adminAmenitiesInput").value = (property.amenities || []).join("\n");
   $("#adminAreaInput").value = property.area;
   $("#adminLotInput").value = property.lot || "";
   $("#adminZoneInput").value = property.zone;
+  $("#adminLatitudeInput").value = isValidCoordinate(property.lat) ? property.lat : "";
+  $("#adminLongitudeInput").value = isValidCoordinate(property.lng) ? property.lng : "";
   setAdminImages(property.images || []);
   $("#adminDescInput").value = property.description;
 }
@@ -4461,6 +4470,8 @@ function collectAdminProperty(existing) {
   const fallbackCoords = fallbackPropertyCoordinates(existing || { id: "" }, state.properties.length);
   const structureArea = Number($("#adminAreaInput").value) || 0;
   const lotArea = Number($("#adminLotInput").value) || 0;
+  const latitudeInput = $("#adminLatitudeInput").value.trim();
+  const longitudeInput = $("#adminLongitudeInput").value.trim();
   return {
     id: existing?.id || (window.meirahSupabase ? crypto.randomUUID() : `property-${code}-${Date.now()}`),
     published: $("#adminPublishedInput").checked,
@@ -4477,11 +4488,14 @@ function collectAdminProperty(existing) {
     rentMonth: Number($("#adminMonthInput")?.value) || 0,
     beds: Number($("#adminBedsInput").value) || 0,
     baths: Number($("#adminBathsInput").value) || 0,
+    maxGuests: Number($("#adminMaxGuestsInput").value) || 0,
+    parkingSpaces: Number($("#adminParkingSpacesInput").value) || 0,
+    amenities: $("#adminAmenitiesInput").value.split(/[,\r\n]+/).map((item) => item.trim()).filter(Boolean),
     area: normalizedType === "Terreno" ? lotArea : structureArea,
     lot: lotArea || existing?.lot || structureArea || 0,
     featured: existing?.featured ?? false,
-    lat: isValidCoordinate(existing?.lat) ? Number(existing.lat) : fallbackCoords.lat,
-    lng: isValidCoordinate(existing?.lng) ? Number(existing.lng) : fallbackCoords.lng,
+    lat: latitudeInput ? Number(latitudeInput) : isValidCoordinate(existing?.lat) ? Number(existing.lat) : window.meirahSupabase ? null : fallbackCoords.lat,
+    lng: longitudeInput ? Number(longitudeInput) : isValidCoordinate(existing?.lng) ? Number(existing.lng) : window.meirahSupabase ? null : fallbackCoords.lng,
     coords: existing?.coords || { x: 42 + Math.random() * 16, y: 38 + Math.random() * 24 },
     distances: existing?.distances || {
       Supermercado: "8 min",

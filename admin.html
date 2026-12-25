@@ -1088,6 +1088,14 @@
                 <input id="adminAreaInput" type="number" min="0" />
               </label>
             </div>
+            <div class="three-col">
+              <label><span>Huéspedes máximos</span><input id="adminMaxGuestsInput" type="number" min="0" /></label>
+              <label><span>Estacionamientos</span><input id="adminParkingSpacesInput" type="number" min="0" /></label>
+            </div>
+            <label>
+              <span>Amenidades (una por línea)</span>
+              <textarea id="adminAmenitiesInput" rows="4"></textarea>
+            </label>
             <label>
               <span data-i18n="adminLotArea">m² terreno</span>
               <input id="adminLotInput" type="number" min="0" />
@@ -1096,6 +1104,10 @@
               <span data-i18n="adminZone">Zona</span>
               <input id="adminZoneInput" type="text" />
             </label>
+            <div class="two-col">
+              <label><span>Latitud (opcional)</span><input id="adminLatitudeInput" type="number" min="-90" max="90" step="any" /></label>
+              <label><span>Longitud (opcional)</span><input id="adminLongitudeInput" type="number" min="-180" max="180" step="any" /></label>
+            </div>
             <div class="admin-upload-field">
               <span data-i18n="adminImages">Imágenes de la propiedad</span>
               <div class="admin-upload-box">
