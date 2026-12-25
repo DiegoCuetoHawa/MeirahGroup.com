@@ -2566,10 +2566,30 @@ textarea:focus {
   box-shadow: var(--shadow);
 }
 
-.lead-form label:nth-child(5),
+.lead-form .lead-message-field,
 .lead-form .checkbox-line,
 .lead-form > .button {
   grid-column: 1 / -1;
+}
+
+.lead-honeypot {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+}
+
+.staff-auth-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 0.78rem;
 }
 
 .lead-form label {
@@ -6117,3 +6137,66 @@ textarea,
     grid-template-columns: 1fr;
   }
 }
+/* Keep dropdowns outside the navigation's scrolling area on smaller screens. */
+@media (max-width: 1120px) {
+  .site-header .main-nav {
+    overflow: visible;
+    flex-wrap: wrap;
+    scroll-snap-type: none;
+    justify-content: flex-start;
+  }
+
+  .site-header .nav-dropdown-menu {
+    max-width: min(270px, calc(100vw - 24px));
+  }
+
+  .site-header .nav-dropdown:last-child .nav-dropdown-menu {
+    left: auto;
+    right: 0;
+    transform: translateY(-6px);
+  }
+
+  .site-header .nav-dropdown:last-child:focus-within .nav-dropdown-menu,
+  .site-header .nav-dropdown:last-child:hover .nav-dropdown-menu {
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 700px) {
+  .site-header .main-nav {
+    gap: 8px 12px;
+    font-size: 0.84rem;
+  }
+
+  .site-header .nav-dropdown-menu {
+    left: 0;
+    right: auto;
+  }
+
+  .site-header .nav-dropdown:last-child .nav-dropdown-menu {
+    left: auto;
+    right: 0;
+  }
+
+  .site-header .nav-dropdown:nth-of-type(2) .nav-dropdown-menu {
+    left: auto;
+    right: 0;
+  }
+
+  body[data-page-mode="contact"] .chat-float {
+    display: none;
+  }
+
+  body[data-page-mode="contact"]:has(main form:focus-within) .whatsapp-float {
+    visibility: hidden;
+  }
+
+  body[data-page-mode="contact"] .section {
+    scroll-margin-top: 170px;
+  }
+
+  .appointment-main-grid .appointment-schedule-card {
+    min-width: 0;
+  }
+}
+

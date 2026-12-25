@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
@@ -30,6 +30,8 @@
     />
     <link rel="stylesheet" href="styles.css" />
     <script async src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" onload="window.lucide?.createIcons()"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+    <script defer src="supabase-client.js"></script>
     <script defer src="script.js"></script>
   </head>
   <body data-page-mode="admin">
@@ -42,7 +44,6 @@
             alt=""
             data-logo-light="assets/brand/logo-meirahgroup-black.svg"
             data-logo-dark="assets/brand/logo-meirahgroup-white.svg"
-            data-logo-fallback="assets/brand/1.png"
           />
         </span>
         <span>
@@ -208,11 +209,11 @@
           </label>
           <label>
             <span data-i18n="filterMin">Min. USD</span>
-            <input id="filterMin" type="number" min="0" step="1000" placeholder="USD $100,000.00" />
+            <input id="filterMin" type="number" min="0" step="0.01" placeholder="USD $100,000.00" />
           </label>
           <label>
             <span data-i18n="filterMax">Max. USD</span>
-            <input id="filterMax" type="number" min="0" step="1000" placeholder="USD $450,000.00" />
+            <input id="filterMax" type="number" min="0" step="0.01" placeholder="USD $450,000.00" />
           </label>
           <label>
             <span data-i18n="filterBeds">Habitaciones</span>
@@ -358,7 +359,7 @@
                 </label>
                 <label>
                   <span data-i18n="newRate">Nueva tasa</span>
-                  <input id="newRate" type="number" min="0" step="0.1" value="8.75" />
+                  <input id="newRate" type="number" min="0" step="0.01" value="8.75" />
                 </label>
                 <label>
                   <span data-i18n="remainingYears">Años restantes</span>
@@ -489,7 +490,7 @@
             de precio, fotos, promoción, filtros de clientes, visitas, negociación y seguimiento hasta el cierre.
           </p>
           <div class="owners-actions">
-            <a class="button button-primary" href="#contact">
+            <a class="button button-primary" href="contacto.html#contact">
               <i data-lucide="home"></i>
               <span data-i18n="ownersPrimary">Quiero vender o alquilar</span>
             </a>
@@ -849,7 +850,7 @@
             <p class="eyebrow" data-i18n="blogEyebrow">Blog y noticias</p>
             <h2 id="blog-title" data-i18n="blogTitle">Guías para comprar mejor</h2>
           </div>
-          <a class="text-link" href="#contact" data-i18n="blogCta">Pedir una guia personalizada</a>
+          <a class="text-link" href="contacto.html#contact" data-i18n="blogCta">Pedir una guia personalizada</a>
         </div>
         <div class="blog-grid">
           <article>
@@ -904,15 +905,15 @@
           </label>
           <div class="member-options" aria-label="Preferencias de notificación">
             <label class="checkbox-line">
-              <input id="notifyProperties" type="checkbox" checked />
+              <input id="notifyProperties" type="checkbox" />
               <span data-i18n="notifyProperties">Nuevas propiedades</span>
             </label>
             <label class="checkbox-line">
-              <input id="notifyBlogs" type="checkbox" checked />
+              <input id="notifyBlogs" type="checkbox" />
               <span data-i18n="notifyBlogs">Blog y noticias</span>
             </label>
             <label class="checkbox-line">
-              <input id="notifyUpdates" type="checkbox" checked />
+              <input id="notifyUpdates" type="checkbox" />
               <span data-i18n="notifyUpdates">Actualizaciones del mercado</span>
             </label>
           </div>
@@ -934,14 +935,15 @@
             <li><i data-lucide="clock"></i> <span data-i18n="contactHours">Lunes a viernes 9 a.m. - 5 p.m. | Sábados citas previas.</span></li>
           </ul>
         </div>
-        <form class="lead-form" id="leadForm">
+            <form class="lead-form" id="leadForm">
+              <label class="lead-honeypot" aria-hidden="true">Website<input id="leadWebsite" name="website" type="text" tabindex="-1" autocomplete="off" /></label>
           <label>
             <span data-i18n="leadName">Nombre</span>
             <input id="leadName" type="text" required placeholder="Tu nombre" />
           </label>
           <label>
             <span data-i18n="leadPhone">Teléfono o WhatsApp</span>
-            <input id="leadPhone" type="tel" required placeholder="+1 829 000 0000" />
+            <input id="leadPhone" type="tel" required autocomplete="tel" placeholder="+1 829 000 0000" />
           </label>
           <label>
             <span data-i18n="leadEmail">Correo (opcional)</span>
@@ -956,7 +958,7 @@
               <option data-i18n="leadInvest">Invertir</option>
             </select>
           </label>
-          <label>
+          <label class="lead-message-field">
             <span data-i18n="leadMessage">Mensaje</span>
             <textarea id="leadMessage" rows="4" placeholder="Zona, presupuesto, fecha o cualquier detalle"></textarea>
           </label>
@@ -968,6 +970,7 @@
             <i data-lucide="send"></i>
             <span data-i18n="leadSend">Enviar solicitud</span>
           </button>
+          <a id="leadWhatsApp" class="button button-light" href="https://wa.me/18495955951" target="_blank" rel="noopener noreferrer" hidden><i data-lucide="message-circle"></i> WhatsApp · <span data-i18n="leadSend">Enviar solicitud</span></a>
         </form>
       </section>
 
@@ -989,6 +992,18 @@
             </button>
           </div>
         </div>
+        <form class="staff-password-setup" id="staffPasswordSetupForm">
+          <h3>Configura o actualiza tu contraseña</h3>
+          <p>Usa al menos 12 caracteres. La contraseña se envía directamente a Supabase Auth.</p>
+          <div class="admin-form-grid">
+            <label><span>Nueva contraseña</span><input id="staffNewPassword" type="password" autocomplete="new-password" minlength="12" required /></label>
+            <label><span>Confirmar contraseña</span><input id="staffConfirmPassword" type="password" autocomplete="new-password" minlength="12" required /></label>
+          </div>
+          <div class="admin-actions">
+            <button class="button button-primary" type="submit">Guardar contraseña</button>
+            <p id="staffPasswordSetupStatus" role="status" aria-live="polite"></p>
+          </div>
+        </form>
         <div class="admin-layout" id="propertyAdminArea">
           <form class="admin-form" id="adminForm">
             <label>
@@ -1042,6 +1057,7 @@
                 <span data-i18n="adminNight">Precio noche</span>
                 <input id="adminNightInput" type="number" min="0" />
               </label>
+              <label><span>Precio mensual (USD)</span><input id="adminMonthInput" type="number" min="0" step="0.01" /></label>
             </div>
             <div class="three-col">
               <label>
@@ -1219,15 +1235,7 @@
                   <input id="staffNameInput" type="text" required />
                 </label>
                 <input id="staffUsernameInput" type="hidden" />
-                <label>
-                  <span data-i18n="staffPassword">Contraseña demo</span>
-                  <span class="inline-input-control">
-                    <input id="staffPasswordInput" type="password" required autocomplete="new-password" />
-                    <button class="button button-light button-inline" id="toggleStaffPassword" type="button" data-i18n="staffPasswordShow">
-                      Ver
-                    </button>
-                  </span>
-                </label>
+                <p class="staff-auth-note" data-i18n="staffPassword">El acceso se gestiona con Supabase Auth</p>
                 <label>
                   <span data-i18n="staffRole">Rol</span>
                   <select id="staffRoleInput"></select>
@@ -1366,6 +1374,7 @@
             <div class="crm-editor-grid">
               <label><span>Nombre completo</span><input id="crmLeadName" type="text" required /></label>
               <label><span>Teléfono o WhatsApp</span><input id="crmLeadPhone" type="tel" required /></label>
+              <label><span>Correo electrónico</span><input id="crmLeadEmail" type="email" /></label>
               <label><span>Interés</span><input id="crmLeadInterest" type="text" placeholder="Comprar, alquilar, vender..." /></label>
               <label><span>Etapa</span><select id="crmLeadStage"></select></label>
               <label><span>Responsable</span><select id="crmLeadAssignee"></select></label>
@@ -1627,3 +1636,4 @@ href="https://wa.me/18495955951?text=Hola%20Meirah%20Group%2C%20quiero%20informa
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>
 </html>
+
