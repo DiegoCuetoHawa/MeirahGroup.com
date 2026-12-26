@@ -2098,7 +2098,7 @@ async function restoreSupabaseStaffSession() {
     }
     const { data: profile, error } = await client
       .from("staff_profiles")
-      .select("id,full_name,email,role,category_id,permissions,active,must_change_password")
+      .select("id,full_name,email,role,category_id,permissions,active,must_change_password,phone")
       .eq("id", session.user.id)
       .maybeSingle();
     if (error || !profile?.active) {
@@ -2114,7 +2114,7 @@ async function restoreSupabaseStaffSession() {
         .from("staff_profiles")
         .update({ email: authenticatedEmail })
         .eq("id", profile.id)
-        .select("id,full_name,email,role,category_id,permissions,active,must_change_password")
+        .select("id,full_name,email,role,category_id,permissions,active,must_change_password,phone")
         .maybeSingle();
       if (profileUpdateError || !updatedProfile) {
         console.error("Staff profile email sync failed", profileUpdateError);
@@ -6698,7 +6698,7 @@ function bindEvents() {
       if (error || !data?.user?.id) throw new Error("Sign-in failed");
       const { data: profile, error: profileError } = await client
         .from("staff_profiles")
-        .select("id,full_name,email,role,category_id,permissions,active,must_change_password")
+        .select("id,full_name,email,role,category_id,permissions,active,must_change_password,phone")
         .eq("id", data.user.id)
         .maybeSingle();
       if (profileError || !profile?.active) {
