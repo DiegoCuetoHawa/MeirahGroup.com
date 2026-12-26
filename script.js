@@ -6662,11 +6662,19 @@ function bindEvents() {
       (item) => item.active && item.name.localeCompare(profileName, "es", { sensitivity: "accent" }) === 0
     );
     const client = window.meirahSupabase;
-    if (!member?.email || !client) {
+    if (!client) {
       $("#staffLoginError").textContent = localized({
-        es: "No se pudo validar la cuenta. Comprueba tu nombre o vuelve a intentarlo.",
-        en: "The account could not be validated. Check your name or try again.",
-        pt: "Não foi possível validar a conta. Confira seu nome ou tente novamente.",
+        es: "No se cargó el sistema de acceso. Actualiza la página e inténtalo otra vez.",
+        en: "The sign-in service did not load. Refresh the page and try again.",
+        pt: "O serviço de acesso não carregou. Atualize a página e tente novamente.",
+      });
+      return;
+    }
+    if (!member?.email) {
+      $("#staffLoginError").textContent = localized({
+        es: "No encontramos un perfil activo con ese nombre. Escríbelo como aparece en tu perfil.",
+        en: "No active profile matches that name. Enter it as it appears in your profile.",
+        pt: "Não encontramos um perfil ativo com esse nome. Digite como aparece no perfil.",
       });
       return;
     }
