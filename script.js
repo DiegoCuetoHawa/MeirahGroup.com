@@ -6616,6 +6616,38 @@ function bindEvents() {
     if (event.target.closest("[data-close-staff-login]")) closeStaffLogin();
   });
 
+  $("#staffPasswordRecovery")?.addEventListener("click", async () => {
+    const client = window.meirahSupabase;
+    const profileName = $("#staffLoginUsername")?.value.trim().replace(/\s+/g, " ") || "";
+    const member = state.staff.find((item) => item.active && item.name.localeCompare(profileName, "es", { sensitivity: "accent" }) === 0);
+    const message = $("#staffLoginError");
+    if (!client || !member?.email) {
+      if (message) message.textContent = "Escribe tu nombre completo registrado para solicitar el enlace.";
+      return;
+    }
+    const button = $("#staffPasswordRecovery");
+    button.disabled = true;
+    if (message) {
+      message.classList.remove("is-success");
+      message.textContent = "";
+    }
+    try {
+      const { error } = await client.auth.resetPasswordForEmail(member.email, {
+        redirectTo: window.location.origin + "/admin.html",
+      });
+      if (error) throw error;
+      if (message) {
+        message.classList.add("is-success");
+        message.textContent = "Si la cuenta puede recibir recuperación, Supabase enviará el enlace al correo registrado.";
+      }
+    } catch (error) {
+      console.error("Staff password recovery request failed", error);
+      if (message) message.textContent = "No se pudo enviar el enlace. Revisa la conexión e inténtalo más tarde.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+
   $("#shareModal").addEventListener("click", (event) => {
     if (event.target.closest("[data-close-share]")) closeShareFallback();
   });
@@ -7217,6 +7249,10 @@ function refreshAfterDataChange(selectedId) {
 }
 
 async function init() {
+  let passwordRecoveryRequested = new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery";
+  window.meirahSupabase?.auth.onAuthStateChange((event) => {
+    if (event === "PASSWORD_RECOVERY") passwordRecoveryRequested = true;
+  });
   await restoreSupabaseStaffSession();
   if(document.body.dataset.pageMode==="admin"&&currentStaffMember()&&hasStaffPermission("manageProperties")){try{await hydrateAdminInventory();}catch(error){console.error("Admin inventory load failed",error);}}
   applyPageMode();
@@ -7251,6 +7287,11 @@ async function init() {
     } else {
       openStaffLogin();
     }
+  }
+  if (passwordRecoveryRequested && currentStaffMember()) {
+    const status = $("#staffPasswordSetupStatus");
+    if (status) status.textContent = "Enlace verificado. Escribe y confirma tu nueva contraseña.";
+    $("#staffNewPassword")?.focus();
   }
   const requestedCalculator = new URLSearchParams(window.location.search).get("tool");
   if (["mortgage","refinance","affordability","rentbuy"].includes(requestedCalculator)) activateCalculator(requestedCalculator);
