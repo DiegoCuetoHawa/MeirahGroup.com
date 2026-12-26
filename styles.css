@@ -949,6 +949,14 @@ body[data-page-mode="calculators"] .staff-login-error.is-success {
   cursor: pointer;
 }
 
+.admin-section.is-password-locked > :not(.section-heading):not(#staffPasswordSetupForm) {
+  display: none !important;
+}
+
+.admin-section.is-password-locked #resetDemo {
+  display: none !important;
+}
+
 .site-footer {
   margin-top: var(--section-gap);
 }
