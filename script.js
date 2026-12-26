@@ -6756,10 +6756,27 @@ function bindEvents() {
     if (button) button.disabled = true;
     status.textContent = "Actualizando contraseña…";
     try {
-      const { error } = await window.meirahSupabase.auth.updateUser({ password });
+      const client = window.meirahSupabase;
+      const { error } = await client.auth.updateUser({ password });
       if (error) throw error;
+      const member = currentStaffMember();
+      if (!member) throw new Error("No active staff profile after password update");
+      const { data: profile, error: profileError } = await client
+        .from("staff_profiles")
+        .select("must_change_password")
+        .eq("id", member.id)
+        .maybeSingle();
+      if (profileError || profile?.must_change_password !== false) {
+        throw profileError || new Error("First-login password change was not confirmed");
+      }
+      member.mustChangePassword = false;
+      $("#adminPanel").classList.remove("is-password-locked");
       event.currentTarget.reset();
-      status.textContent = "Contraseña actualizada correctamente.";
+      status.textContent = "Contraseña actualizada correctamente. Ya puedes usar el panel.";
+      if (hasStaffPermission("manageProperties")) {
+        try { await hydrateAdminInventory(); } catch (error) { console.error("Admin inventory load failed", error); }
+      }
+      setupAdmin();
     } catch (error) {
       console.error("Staff password update failed", error);
       status.textContent = "No se pudo actualizar. Vuelve a iniciar sesión e inténtalo otra vez.";
