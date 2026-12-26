@@ -933,7 +933,23 @@ body[data-page-mode="calculators"] .admin-section {
   display: none !important;
 }
 
-body[data-page-mode="calculators"] .site-footer {
+body[data-page-mode="calculators"] .staff-login-error.is-success {
+  color: var(--success, #256c4b);
+}
+
+.staff-password-recovery-link {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.site-footer {
   margin-top: var(--section-gap);
 }
 
