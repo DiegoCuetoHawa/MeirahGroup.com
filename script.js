@@ -2075,6 +2075,7 @@ function normalizeSupabaseStaff(profile, directory, fallback = {}) {
     categoryId: profile.category_id,
     permissions: profile.permissions || {},
     active: profile.active === true,
+    mustChangePassword: profile.must_change_password === true,
     avatar: directory?.avatar_url || fallback.avatar || "",
     acceptsAppointments: directory?.accepts_appointments === true,
     availabilityConfigured: directory?.availability_configured === true,
@@ -2097,7 +2098,7 @@ async function restoreSupabaseStaffSession() {
     }
     const { data: profile, error } = await client
       .from("staff_profiles")
-      .select("id,full_name,email,role,category_id,permissions,active")
+      .select("id,full_name,email,role,category_id,permissions,active,must_change_password")
       .eq("id", session.user.id)
       .maybeSingle();
     if (error || !profile?.active) {
@@ -2113,7 +2114,7 @@ async function restoreSupabaseStaffSession() {
         .from("staff_profiles")
         .update({ email: authenticatedEmail })
         .eq("id", profile.id)
-        .select("id,full_name,email,role,category_id,permissions,active")
+        .select("id,full_name,email,role,category_id,permissions,active,must_change_password")
         .maybeSingle();
       if (profileUpdateError || !updatedProfile) {
         console.error("Staff profile email sync failed", profileUpdateError);
@@ -6083,10 +6084,21 @@ function closeStaffLogin() {
 async function completeStaffLogin(member) {
   saveStaffSession(member);
   closeStaffLogin();
-  $("#adminPanel").hidden = false;
+  const panel = $("#adminPanel");
+  panel.hidden = false;
+  if (member.mustChangePassword) {
+    panel.classList.add("is-password-locked");
+    const status = $("#staffPasswordSetupStatus");
+    if (status) status.textContent = "Cambia tu contraseña antes de continuar con el panel."; 
+    $("#staffNewPassword")?.focus();
+    panel.scrollIntoView({ behavior: "smooth" });
+    showToast("Debes cambiar tu contraseña para continuar.");
+    return;
+  }
+  panel.classList.remove("is-password-locked");
   if(hasStaffPermission("manageProperties")&&window.meirahSupabase){try{await hydrateAdminInventory();}catch(error){console.error("Admin inventory load failed",error);showToast("No se pudo cargar el inventario remoto.");}}
   setupAdmin();
-  $("#adminPanel").scrollIntoView({ behavior: "smooth" });
+  panel.scrollIntoView({ behavior: "smooth" });
   showToast(
     localized({
       es: `Sesión iniciada como ${member.name}.`,
@@ -6686,7 +6698,7 @@ function bindEvents() {
       if (error || !data?.user?.id) throw new Error("Sign-in failed");
       const { data: profile, error: profileError } = await client
         .from("staff_profiles")
-        .select("id,full_name,email,role,category_id,permissions,active")
+        .select("id,full_name,email,role,category_id,permissions,active,must_change_password")
         .eq("id", data.user.id)
         .maybeSingle();
       if (profileError || !profile?.active) {
@@ -7262,7 +7274,7 @@ async function init() {
     if (event === "PASSWORD_RECOVERY") passwordRecoveryRequested = true;
   });
   await restoreSupabaseStaffSession();
-  if(document.body.dataset.pageMode==="admin"&&currentStaffMember()&&hasStaffPermission("manageProperties")){try{await hydrateAdminInventory();}catch(error){console.error("Admin inventory load failed",error);}}
+  if(document.body.dataset.pageMode==="admin"&&currentStaffMember()&&!currentStaffMember().mustChangePassword&&hasStaffPermission("manageProperties")){try{await hydrateAdminInventory();}catch(error){console.error("Admin inventory load failed",error);}}
   applyPageMode();
   reorderPrimarySections();
   applyTheme();
@@ -7291,7 +7303,14 @@ async function init() {
   if (document.body.dataset.pageMode === "admin") {
     if (currentStaffMember()) {
       $("#adminPanel").hidden = false;
-      setupAdmin();
+      if (currentStaffMember().mustChangePassword) {
+        $("#adminPanel").classList.add("is-password-locked");
+        const status = $("#staffPasswordSetupStatus");
+        if (status) status.textContent = "Cambia tu contraseña antes de continuar con el panel.";
+      } else {
+        $("#adminPanel").classList.remove("is-password-locked");
+        setupAdmin();
+      }
     } else {
       openStaffLogin();
     }
